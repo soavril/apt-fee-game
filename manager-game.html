@@ -1356,6 +1356,8 @@ SOFTWARE.
     }
     if (state.phase === "working" && state.step === 1)
       inspectedHome = state.selected;
+    if (event === "step" && action.id.startsWith("home:"))
+      renderWorld();
     focusPending ||= movesOn;
     fullRenderPending ||= !action || !/^(power|water):/.test(action.id);
     if (renderQueued)
