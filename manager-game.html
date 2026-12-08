@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="ko" data-ga-flow="off" data-ga-state="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23294e40' d='M3 2h18v20H3z'/%3E%3Cpath fill='%23f5f2e9' d='M6 5h4v4H6zm8 0h4v4h-4zM6 12h4v4H6zm8 0h4v4h-4zM10 19h4v3h-4z'/%3E%3C/svg%3E">
+<title>우리 아파트 관리소장 — 열 집의 세 달</title>
+<style>:root {
+  --bg:#e8eddf; --paper:#fffdf6; --ink:#253d35; --muted:#59685c;
+  --green:#315e4c; --on-green:#fffdf6; --clay:#9d4c35; --pale:#f4e2d0;
+  --sage:#e5eddf; --line:#bac7b3; --edge:#75876c; --radius:10px;
+  --hud-height:92px; --dock-height:76px; color-scheme:light dark;
+}
+* { box-sizing:border-box }
+html,body { margin:0; width:100%; height:100%; overflow:hidden }
+body { background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break:keep-all; overflow-wrap:anywhere; display:grid; grid-template-rows:var(--hud-height) minmax(0,1fr) var(--dock-height); height:100dvh }
+button,input,select { font:inherit }
+button,select,summary { cursor:pointer; touch-action:manipulation }
+button { min-height:44px; padding:10px 15px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); transition:background .14s,transform .14s }
+button:hover { background:var(--sage) }
+button:active { transform:translateY(1px) }
+button:disabled { opacity:.6; cursor:default }
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid var(--clay); outline-offset:3px }
+[hidden] { display:none!important }
+h1,h2,h3,p { margin-top:0 }
+h1 { margin:0; font-size:17px; line-height:1.4 }
+h2 { font-size:24px; line-height:1.35; letter-spacing:-.035em; margin-bottom:16px }
+h3 { font-size:19px; line-height:1.4 }
+p { margin-bottom:16px }
+b,strong,dd,output { font-variant-numeric:tabular-nums }
+a { color:var(--clay); text-underline-offset:4px }
+::selection { background:var(--pale); color:var(--ink) }
+.hud { padding:10px 28px 9px; background:var(--paper); display:grid; grid-template-columns:1fr auto; grid-template-rows:44px 22px; gap:4px 20px; border-bottom:1px solid var(--line); z-index:3 }
+.brand { display:flex; align-items:center; gap:10px }
+.brand svg { width:25px; height:29px; color:var(--clay); shape-rendering:crispEdges }
+.brand-subtitle { margin:1px 0 0; font-size:12px; line-height:1.45; color:var(--muted) }
+.hud-actions { display:flex; gap:8px }
+.hud-actions button { min-width:44px; padding:8px 12px; font-size:14px }
+.hud-status { grid-column:1/-1; display:flex; align-items:center; gap:16px; font-size:13px }
+progress { width:150px; max-width:35vw; height:5px; border:0; appearance:none; background:var(--line); border-radius:5px }
+progress::-webkit-progress-bar { background:var(--line); border-radius:5px }
+progress::-webkit-progress-value { background:var(--green); border-radius:5px }
+.playfield { position:relative; min-height:0; overflow:hidden }
+.world { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:18px 454px 18px 24px; background:var(--bg); overflow-y:auto }
+body[data-view=world] .world { padding-right:24px }
+.world-title { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; max-width:570px; margin-bottom:12px; font-size:14px; position:sticky; top:0; background:var(--bg); z-index:1 }
+.world-title>span { font-weight:600 }
+.world-title button { font-size:13px; min-height:44px; padding:8px 12px; white-space:nowrap }
+.map-frame { flex:1; min-height:0; display:flex; justify-content:center; width:100%; container-type:size }
+.map-stage { position:relative; aspect-ratio:4/5; width:min(100%,80cqh); min-width:272px; height:auto; align-self:flex-start; overflow:hidden; box-shadow:0 8px 0 #9eaf8b }
+#apartment-world { display:block; width:100%; height:100%; image-rendering:pixelated }
+.room-hotspots { position:absolute; inset:0 }
+.room-hotspots .home { position:absolute; min-height:44px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none }
+.room-hotspots .home:hover { background:#fff6d52b }
+.room-hotspots .home:focus-visible { outline:3px dashed var(--clay); outline-offset:0; z-index:1 }
+.room-hotspots .home:disabled { opacity:1 }
+.world-hint { margin:16px 0 0; font-size:13px; color:var(--muted) }
+body:not([data-view=world]) .world-hint { visibility:hidden }
+.work-panel,.ledger-panel { position:absolute; z-index:2; top:18px; right:24px; bottom:18px; width:400px; display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 24px #263d3514; overflow:hidden }
+.panel-header { min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 14px 7px 22px; border-bottom:1px solid var(--line); flex:none }
+.panel-header>strong { font-size:14px }
+.panel-header button { min-width:44px; height:44px; border:0; background:transparent; padding:4px; font-size:26px; line-height:1 }
+.panel-header h2 { margin:0; font-size:20px }
+.panel-scroll { padding:22px; overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-color:var(--edge) transparent; flex:1 }
+.panel-scroll>:last-child { margin-bottom:0 }
+.task-footer { flex:none; padding:14px 22px 18px; border-top:1px solid var(--line); background:var(--paper); display:grid; grid-template-columns:1fr; gap:10px }
+.task-footer[data-explanation=true] { grid-template-columns:60px minmax(0,1fr) }
+.task-footer .equation { grid-column:1/-1 }
+.task-footer .ledger,.task-footer .settlement-note { grid-column:1/-1; margin:0 }
+.settlement-note { font-size:14px; color:var(--clay) }
+.explain-button { min-height:52px; padding:8px; font-size:14px; background:var(--sage) }
+.primary { width:100%; min-height:52px; background:var(--green); color:var(--on-green); border-color:var(--green); font-weight:750; padding:13px 20px; box-shadow:0 3px 0 var(--edge) }
+.primary:hover { background:var(--ink); color:var(--bg) }
+.ready-title { font-size:34px; line-height:1.3; margin-bottom:18px }
+.intro { font-size:17px; line-height:1.75 }
+.chapter { font-size:13px; color:var(--clay); font-weight:700; margin-bottom:12px }
+.voice { padding:14px 16px; background:var(--pale); border-radius:12px 12px 12px 2px; font-size:15px; margin-bottom:20px }
+.voice span { display:block; color:var(--muted); font-size:12px; margin-top:5px }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 }
+.choices button { text-align:left; padding:14px 12px; min-height:100px }
+.choices strong,.choices span { display:block }
+.choices strong { font-size:15px }
+.choices span { font-size:13px; line-height:1.6; margin-top:7px }
+.choices button[aria-pressed=true] { background:var(--sage); border-color:var(--edge) }
+.choices button[aria-pressed=true] strong::after { content:" · 선택"; font-size:12px }
+.fine,.fund-note { color:var(--muted); font-size:13px; line-height:1.7; margin-top:16px }
+.equation { display:grid; grid-template-columns:1fr auto; gap:8px 12px; font-size:14px }
+.flow { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; padding:16px; background:var(--sage); border-radius:var(--radius); margin:18px 0; font-size:14px }
+.explain { padding:17px; background:var(--sage); border-radius:var(--radius); margin:20px 0; font-size:14px }
+.explain p { margin:7px 0 0 }
+.feedback { font-size:inherit; line-height:1.7; margin:18px 0 }
+label { font-size:14px; font-weight:600 }
+select { width:100%; background:var(--paper); color:var(--ink); padding:10px 12px; min-height:46px; border:1px solid var(--line); border-radius:var(--radius); margin-top:7px }
+.meter { margin:10px 0 }
+.panel-scroll > .meter:last-of-type,.panel-scroll > .choices:last-of-type { margin-bottom:0 }
+.meter label { display:flex; justify-content:space-between; gap:12px; margin-bottom:4px }
+.slider { display:grid; grid-template-columns:44px 1fr 44px; gap:10px; align-items:center }
+.slider button { padding:6px }
+.slider input { width:100%; min-width:0; accent-color:var(--green); height:44px; cursor:pointer }
+.home-picker { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:16px 0 }
+.home-picker button { min-height:44px; min-width:0; padding:6px 2px; font-size:14px; border-radius:7px }
+.home-picker button[aria-pressed=true] { background:var(--sage); border:2px solid var(--green); font-weight:800; text-decoration:underline; text-underline-offset:3px }
+.ledger p { display:flex; justify-content:space-between; gap:12px; padding:12px 0; margin:0; border-bottom:1px solid var(--line); font-size:14px }
+.total { font-weight:750 }
+.ledger { margin:20px 0 }
+.check { display:flex; align-items:center; gap:10px; padding:12px 0; font-weight:400 }
+.check input { width:24px; height:24px; accent-color:var(--green); flex:none }
+.ledger-tabs { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); flex:none }
+.ledger-tabs button { flex:1; padding:8px 6px; font-size:13px; border:0; background:transparent }
+.ledger-tabs button[aria-pressed=true] { background:var(--sage); font-weight:750 }
+#house-detail { margin-top:24px }
+#house-detail h3 { display:flex; justify-content:space-between; gap:12px }
+#house-detail small { font-size:12px; font-weight:400; color:var(--muted) }
+dl { margin:0; font-size:14px }
+dl div { display:flex; justify-content:space-between; gap:16px; padding:7px 0 }
+dd { margin:0 }
+dl .total { border-top:1px solid var(--line); margin-top:10px; padding-top:14px; font-size:17px }
+#funds div { display:flex; justify-content:space-between; gap:12px; margin:14px 0; padding-bottom:12px; border-bottom:1px solid var(--line); font-size:14px }
+details { border-top:1px solid var(--line); margin-top:18px; padding:10px 0 }
+details:not([open]) > :not(summary) { display:none }
+.fine:empty { display:none }
+summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:650 }
+.term-note p { font-size:14px }
+.ending svg { width:56px; height:50px; color:var(--clay) }
+.ending h2 { font-size:28px }
+.reflection,.opening { padding-left:20px; font-size:14px }
+.reflection li,.opening li { margin:14px 0 }
+.actions { display:flex; flex-wrap:wrap; gap:10px }
+.actions>* { flex:1 1 100% }
+.history { border-bottom:1px solid var(--line); padding:16px 0 }
+.history p { font-size:14px }
+.dock { z-index:3; display:flex; justify-content:center; gap:8px; padding:8px 20px max(8px,env(safe-area-inset-bottom)); background:var(--paper); border-top:1px solid var(--line) }
+.dock button { width:120px; max-width:33%; border:0; display:flex; gap:9px; align-items:center; justify-content:center; border-radius:12px; font-size:14px; font-weight:650; background:transparent }
+.dock button[aria-pressed=true] { background:var(--sage); color:var(--green) }
+.dock svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+dialog { width:min(620px,calc(100% - 24px)); max-height:88dvh; padding:0; border:1px solid var(--line); border-radius:16px; background:var(--paper); color:var(--ink); overflow:hidden }
+dialog[open] { display:flex; flex-direction:column }
+dialog::backdrop { background:#16271ee0 }
+.about-scroll { padding:22px; overflow:auto; min-height:0; font-size:14px }
+.sources li { margin:10px 0 }
+.boot-notice { position:fixed; inset:20px 20px auto; z-index:10; padding:20px; background:var(--pale); border:1px solid var(--line) }
+@media(max-width:760px) {
+  :root { --hud-height:86px; --dock-height:calc(70px + env(safe-area-inset-bottom)) }
+  .hud { padding:7px 16px; gap:3px 8px }
+  h1 { font-size:15px }
+  .brand { gap:8px }
+  .brand svg { width:22px; height:26px }
+  .hud-actions button { padding:7px 9px; font-size:13px }
+  .hud-status { font-size:12px; gap:12px }
+  .world,body[data-view=world] .world { padding:8px 16px 14px }
+  .world-title { gap:8px; margin-bottom:8px; font-size:12px }
+  .world-title button { max-width:55%; font-size:12px; padding:7px 9px }
+  .map-frame { flex:none; height:auto; min-height:0; container-type:normal }
+  .map-stage { width:100%; max-width:352px; height:auto; aspect-ratio:4/5 }
+  .world-hint { margin-top:16px; font-size:12px }
+  .work-panel,.ledger-panel { top:auto; left:8px; right:8px; bottom:0; width:auto; height:min(72%,580px); border-radius:18px 18px 0 0; box-shadow:0 -6px 20px #263d3517 }
+  body[data-phase=ready] .work-panel { height:min(51%,390px) }
+  body[data-phase=working][data-step="1"] .work-panel { height:76% }
+  body[data-view=work][data-phase=working][data-step="1"] .world { bottom:76% }
+  body[data-phase=working][data-step="3"] .work-panel { height:90% }
+  body[data-view=ledger] .ledger-panel { height:84% }
+  .panel-header { min-height:51px; padding:4px 9px 4px 18px }
+  .panel-scroll { padding:18px }
+  .task-footer { padding:12px 18px 15px }
+  .ready-title { font-size:29px; margin-bottom:12px }
+  .intro { font-size:15px }
+  h2 { font-size:23px }
+  .voice { padding:12px 14px; font-size:14px; margin-bottom:17px }
+  .choices { margin:16px 0; gap:9px }
+  .choices button { padding:12px 10px }
+  .dock { gap:4px; padding-inline:12px }
+  .dock button { flex:1; max-width:none; width:auto; padding:7px 12px; flex-direction:column; gap:3px; font-size:12px }
+  .dock svg { width:20px; height:20px }
+}
+@media(max-height:650px) {
+  :root { --hud-height:64px; --dock-height:52px }
+  .hud { padding:5px 16px; grid-template-rows:26px 20px; gap:3px 8px }
+  .hud-actions { grid-column:2; grid-row:1/3; align-self:center }
+  .hud-status { grid-column:1; font-size:12px }
+  .hud-status progress { display:none }
+  .brand svg { height:22px }
+  .brand-subtitle { display:none }
+  .dock { padding-block:4px; flex-direction:row }
+  .dock button { flex-direction:row; gap:6px }
+  .world-hint { display:none }
+  .panel-scroll { padding:14px }
+  body[data-view=work][data-phase=working][data-step="1"] .world { bottom:0 }
+  .work-panel,.ledger-panel,body[data-phase=ready] .work-panel,body[data-phase=working][data-step="1"] .work-panel,body[data-phase=working][data-step="3"] .work-panel { top:8px; bottom:8px; height:auto }
+  body[data-phase=working][data-step="3"] #desk { display:none }
+  body[data-phase=working][data-step="3"] .task-footer { flex:1; min-height:0; grid-template-rows:minmax(0,1fr) auto }
+  body[data-phase=working][data-step="3"] .task-footer .ledger { min-height:0; overflow:auto }
+}
+@media(min-width:1440px) {
+  :root { --hud-height:118px }
+  body { font-size:18px }
+  .hud { grid-template-rows:60px 30px }
+  h1 { font-size:20px }
+  .hud-actions button,.hud-status,.world-title,.world-title button,.world-hint,
+  .panel-header>strong,.chapter,.voice,.voice span,.choices strong,.choices span,
+  .fine,.fund-note,.equation,.flow,.explain,label,select,.home-picker button,
+  .ledger p,.check,.ledger-tabs button,#house-detail small,dl,#funds div,summary,
+  .term-note p,.reflection,.opening,.history p,.dock button,.about-scroll,.explain-button,.settlement-note,.brand-subtitle { font-size:18px }
+  .intro { font-size:20px }
+}
+@media(max-width:360px) {
+  .brand svg { display:none }
+  .meter-task-title { display:none }
+  body[data-phase=working][data-step="1"] .work-panel { top:0; height:100% }
+  body[data-view=work][data-phase=working][data-step="1"] .world { visibility:hidden }
+}
+@media(max-width:760px) and (max-height:650px) { body[data-view=work] .world { visibility:hidden } }
+@media(prefers-color-scheme:dark) {
+  :root { --bg:#24372f; --paper:#24382e; --ink:#f4f0e4; --muted:#c4d0c3; --green:#c9e3ba; --on-green:#203427; --clay:#efbc9f; --pale:#4a3c2b; --sage:#344f3d; --line:#6d836d; --edge:#7b9474 }
+}
+@media(prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+</style>
+</head>
+<body>
+<header class="hud" data-ga-hud>
+  <div class="brand">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 26h20M5 26V8h14v18M3 8V5h18v3M8 11h2v3H8m6-3h2v3h-2M8 17h2v3H8m6-3h2v3h-2M10 26v-3h4v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <div><h1 data-ga-copy="title">우리 아파트 관리소장</h1><p class="brand-subtitle" data-ga-copy="subtitle">관리비와 입금을 맞춰요.</p></div>
+  </div>
+  <div class="hud-actions"><button id="info" aria-label="도움말과 사실 근거">?</button><button id="pause" hidden>쉬기</button></div>
+  <div class="hud-status"><strong id="progress"></strong><progress id="progress-bar" max="15" value="0" aria-label="세 달 운영 진행"></progress></div>
+</header>
+<p id="boot-notice" class="boot-notice">이 문구가 계속 보이고 게임 버튼이 나타나지 않으면, 현재 앱이 HTML을 미리보기만 하거나 JavaScript 실행을 막고 있는 상태일 수 있어요. 실행 가능한 브라우저로 열어 주세요.</p>
+<main class="playfield">
+  <section class="world" aria-label="느티나무 아파트">
+      <div class="world-title"><span id="map-season">7월 · 같은 면적의 열 집</span><button id="map-selection" data-panel="ledger">302호 고지서</button></div>
+      <div class="map-frame">
+        <div class="map-stage" data-ga-world-surface data-ga-world data-ga-art-stage>
+          <canvas id="apartment-world" width="320" height="400" role="img" aria-label="다섯 층에 두 집씩 사는 도트 아파트. 집은 아래 버튼으로 선택할 수 있어요."></canvas>
+          <div class="room-hotspots" id="building"></div>
+        </div>
+      </div>
+      <p class="world-hint">집을 눌러 살펴보고, ‘할 일’에서 관리해 보세요.</p>
+  </section>
+  <section id="work-panel" class="work-panel" aria-labelledby="work-label">
+    <header class="panel-header"><strong id="work-label" role="status" aria-live="polite" aria-atomic="true">느티나무 관리실</strong><button data-panel="world" aria-label="업무창 접고 아파트 보기">×</button></header>
+    <div id="desk" class="panel-scroll"></div>
+    <div id="task-footer" class="task-footer"></div>
+  </section>
+  <aside id="ledger-panel" class="ledger-panel" aria-labelledby="ledger-label" hidden>
+    <header class="panel-header"><strong id="ledger-label" tabindex="-1">관리실 장부</strong><button data-panel="work" aria-label="장부 닫고 하던 일로">×</button></header>
+    <div class="ledger-tabs" aria-label="장부 종류"><button data-ledger="house" aria-pressed="true">선택한 집</button><button data-ledger="funds" aria-pressed="false">단지 통장</button><button data-ledger="history" aria-pressed="false">월별 기록</button></div>
+    <div class="panel-scroll">
+      <div id="house-pane" data-book="house"><label for="ledger-home">고지서를 볼 집</label><select id="ledger-home"></select><div id="house-detail"></div></div>
+      <div data-book="funds" hidden><div id="funds"></div><p class="fund-note">예금은 실제 돈, 충당부채는 장부상 지급 의무예요. 미수금은 아직 못 받은 돈이에요.</p></div>
+      <div id="month-history" data-book="history" hidden></div>
+    </div>
+  </aside>
+</main>
+<nav class="dock" aria-label="게임 화면" data-ga-hud>
+  <button data-panel="world" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h14v17M3 21h18M8 8h2m4 0h2M8 12h2m4 0h2M10 21v-5h4v5"/></svg><span>아파트</span></button>
+  <button data-panel="work" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v5H8zM8 12h8M8 16h5"/></svg><span id="work-tab-label">시작</span></button>
+  <button data-panel="ledger" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v17H4zM11 4h9v17h-9M14 9h3m-3 4h3"/></svg><span>장부</span></button>
+</nav>
+<dialog id="about-dialog" aria-labelledby="about-title"><header class="panel-header"><h2 id="about-title">도움말과 사실 근거</h2><button id="close-info" aria-label="설명 닫기">×</button></header><div id="context-explanation" class="about-scroll" hidden></div><div id="general-help" class="about-scroll">
+  <p>집을 누르면 그 집의 고지서를 볼 수 있어요. ‘할 일’은 현재 업무로 돌아가기, ‘장부’는 고지서·통장·월별 기록 보기예요. 선택한 계획은 큰 완료 버튼에서 확정돼요.</p>
+  <p><strong>이 아파트와 모든 금액은 학습용 예시예요.</strong> 의무관리 공동주택의 회계 흐름을 같은 공급면적의 10세대로 축소했어요. 실제 10세대 건물에 모든 규정이 그대로 적용된다는 뜻은 아니에요.</p>
+  <details><summary>모형의 약속과 사실 근거</summary>
+    <p>전기는 kWh당 200원, 수도는 ㎥당 1,000원으로 단순화했어요. 실제 요금의 누진제·세금·할인·기본요금은 생략했어요. 장기수선충당금은 승인된 가상 계획 중 고르고, 퇴직급여는 지급 자격을 갖춘 직원에게 확정된 금액을 지급해요. 게임의 월 10만원은 법정 정률이 아니에요.</p>
+    <ul class="sources">
+      <li>공동주택관리법 제30조: 장기수선충당금의 소유자 부담과 용도.</li>
+      <li>시행령 제23조·별표 2: 관리비·사용료 등의 구분과 일반관리비의 인건비.</li>
+      <li>시행령 제31조 제8·9항: 소유자의 반환, 관리주체의 납부확인서.</li>
+      <li>시행규칙 제7조·별표 1: 장기수선계획의 수립과 조정.</li>
+      <li>공동주택 회계처리기준 제4조·제41조: 발생주의와 월별 재무제표.</li>
+      <li>경기도 「바른 공동주택 관리 매뉴얼」 1권 105쪽: 퇴직급여충당부채의 월별 반영. 예전 법령 번호는 현행 근거로 사용하지 않았어요.</li>
+    </ul>
+    <p>근거 확인: 2026-12-08. <a href="https://www.law.go.kr/법령/공동주택관리법" target="_blank" rel="noopener noreferrer">국가법령정보센터</a> · <a href="https://www.easylaw.go.kr" target="_blank" rel="noopener noreferrer">찾기 쉬운 생활법령</a>. 근거 사이트를 열 때만 인터넷이 필요해요.</p>
+    <p>Game-Anything의 room-management 원형과 실제 GAKernel 실행기로 만들었어요. 회원가입·서버 없이 이 파일 하나로 작동해요. 창을 닫으면 진행 내용은 저장되지 않아요.</p>
+  </details>
+</div></dialog>
+<script>/* Game-Anything, MIT license:
+MIT License
+
+Copyright (c) 2026 Game-Anything contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+// Game-Anything kernel: turns a pure rules definition into window.__GA__.
+// The random generator lives inside the state, so reset/snapshot/restore are exact for free.
+(function () {
+  function makeKernel(def, makeReset) {
+    let S = null;
+    const listeners = [];
+    let quiet = false;
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+
+    function rand() {
+      S._rng = (S._rng + 0x6d2b79f5) >>> 0;
+      let t = S._rng;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    const tools = {
+      rand,
+      int: (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1)),
+      pick: (arr) => arr[Math.floor(rand() * arr.length)],
+      chance: (p) => rand() < p,
+      log: (text, kind) => { S.log.push({ t: S.turn, text, kind: kind || 'info' }); if (S.log.length > 60) S.log.shift(); },
+    };
+    const emit = (ev, a) => { if (!quiet) listeners.forEach((f) => f(ev, a)); };
+    // A synchronous rules probe can suppress view notifications while it explores a snapshot.
+    function withoutNotifications(run) {
+      const previous = quiet;
+      quiet = true;
+      try { return run(); }
+      finally { quiet = previous; }
+    }
+
+    function resetState(seed, setup, descriptor) {
+      seed = (seed >>> 0) || 1;
+      S = { _rng: Math.imul(seed, 2654435761) >>> 0, seed, turn: 0, log: [] };
+      Object.assign(S, def.init(seed, tools));
+      if (setup) setup(S);
+      emit('reset', descriptor);
+    }
+    function status() { return def.status(S); }
+    function legalActions() { return status() === 'playing' ? def.actions(S) : []; }
+    function find(a) {
+      const id = typeof a === 'string' ? a : a && a.id;
+      return legalActions().find((x) => x.id === id);
+    }
+    function step(a) {
+      const act = find(a);
+      if (!act) return false;
+      def.apply(S, act, tools);
+      S.turn += 1;
+      emit('step', act);
+      return true;
+    }
+    return {
+      def,
+      on: (f) => listeners.push(f),
+      get S() { return S; },
+      api: {
+        version: 1,
+        withoutNotifications,
+        reset: makeReset ? makeReset(resetState) : (seed) => resetState(seed),
+        state: () => clone(S),
+        status,
+        legalActions: () => clone(legalActions()),
+        step,
+        progress: () => Math.max(0, Math.min(1, def.progress(S))),
+        snapshot: () => clone(S),
+        restore: (snap) => { S = clone(snap); emit('restore'); },
+        actionTags: (a) => { const act = find(a); return act && def.tags ? def.tags(S, act) : []; },
+        phase: () => (def.phase ? String(def.phase(S)) : 'all'),
+      },
+    };
+  }
+  window.GAKernel = makeKernel;
+  if (typeof document !== 'undefined' && document.documentElement) watchForGame();
+
+  function watchForGame() {
+    const root = document.documentElement;
+    const readyPanel = () => document.querySelector('[data-ga-run-ready]');
+    const ownsFlow = () => root.dataset.gaFlow === 'off' ||
+      [...document.querySelectorAll('[data-ga-ui="start"]')].some((start) => !readyPanel()?.contains(start));
+    if (ownsFlow()) return;
+
+    let api, controls;
+    let state;
+    let lastFrame, frameTime, frozenAt;
+    let frozenDuration = 0;
+    let inFrame = false;
+    // Convert input timestamps to the same time base as the wrapped animation frames.
+    const playTime = (now = performance.now()) => Math.max(0, (frozenAt ?? now) - frozenDuration);
+    window.GAPlayTime = playTime;
+    const requestFrame = window.requestAnimationFrame;
+    // One native request per callback preserves cancellation and ordering. All callbacks
+    // in a frame see the same timestamp, even if one of them pauses or resumes the game.
+    if (requestFrame) window.requestAnimationFrame = (callback) => requestFrame.call(window, (now) => {
+      if (now !== lastFrame) {
+        frameTime = playTime(now);
+        lastFrame = now;
+      }
+      inFrame = true;
+      try { callback(frameTime); }
+      finally { inFrame = false; }
+      if (state === 'playing' && api && api.status() !== 'playing') setState('ended');
+    });
+
+    function setState(next) {
+      if (state === next) return;
+      const now = performance.now();
+      // Let result-screen animations finish. Count frozen time even if no animation frame ran.
+      if (next === 'ready' || next === 'paused') frozenAt ??= now;
+      else if (frozenAt !== undefined) {
+        frozenDuration += now - frozenAt;
+        frozenAt = undefined;
+      }
+      state = next;
+      root.dataset.gaState = next;
+      controls.show(next);
+      window.dispatchEvent(new Event('ga:run-state'));
+    }
+
+    const wrapped = new WeakSet();
+    let resetArgs;
+    let flowReset = false;
+    // The flow's own Reset returns to Ready. A reset from the game or an agent starts a fresh round
+    // in place, so a game's own Play or Retry control keeps working during and after a run.
+    function restart() {
+      flowReset = true;
+      try { api.reset(...(resetArgs ?? [api.state().seed])); }
+      finally { flowReset = false; }
+    }
+    function bind(game) {
+      if (wrapped.has(game)) return;
+      wrapped.add(game);
+      const { step, reset, restore, withoutNotifications } = game;
+      let probing = false;
+      if (withoutNotifications) game.withoutNotifications = function (run) {
+        const previous = probing;
+        probing = true;
+        try { return withoutNotifications.call(this, run); }
+        finally { probing = previous; }
+      };
+      game.step = function (...args) {
+        if (game !== api || probing) return step.apply(this, args);
+        if (state === 'paused' || (state === 'ready' && inFrame)) return false;
+        const result = step.apply(this, args);
+        if (result && state === 'ready') setState('playing');
+        if (result && game.status() !== 'playing') setState('ended');
+        return result;
+      };
+      game.reset = function (...args) {
+        const result = reset.apply(this, args);
+        if (game === api && !probing) {
+          resetArgs = args;
+          setState(flowReset || state === 'ready' || state === 'paused' ? 'ready' : 'playing');
+        }
+        return result;
+      };
+      if (restore) game.restore = function (...args) {
+        const result = restore.apply(this, args);
+        if (game === api && !probing) {
+          if (game.status() !== 'playing') setState('ended');
+          else if (state === 'ended') setState('playing');
+        }
+        return result;
+      };
+    }
+
+    Object.defineProperty(window, '__GA__', {
+      configurable: true, enumerable: true,
+      get: () => api,
+      set(game) {
+        if (api === game) return;
+        api = game;
+        if (!game || typeof game.step !== 'function' || typeof game.reset !== 'function') return;
+        if (!controls) {
+          // Markup may have been parsed after the kernel script, before publication.
+          if (ownsFlow()) {
+            if (requestFrame) window.requestAnimationFrame = requestFrame;
+            delete window.GAPlayTime;
+            Object.defineProperty(window, '__GA__', { value: game, writable: true, configurable: true, enumerable: true });
+            return;
+          }
+          controls = flowControls(setState, restart, readyPanel());
+          if (!document.querySelector('[data-ga-turn]')) root.dataset.gaTurn = 'turn';
+        }
+        resetArgs = undefined;
+        bind(game);
+        setState('ready');
+      },
+    });
+  }
+
+  function flowControls(setState, restart, authoredReady) {
+    const root = document.documentElement;
+    const host = document.createElement('div');
+    host.dataset.gaFlowControls = '';
+    const style = document.createElement('style');
+    style.textContent = `
+      [data-ga-flow-controls] { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
+      [data-ga-flow-controls]::before { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.01); }
+      [data-ga-flow-controls] [hidden] { display: none !important; }
+      [data-ga-flow-controls] .ga-panel {
+        position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+        box-sizing: border-box; margin: 0; width: min(24rem, 92vw); max-height: 86dvh; overflow: auto;
+        padding: var(--ga-space-lg, 1rem); background: var(--ga-surface, revert); color: var(--ga-ink, revert);
+        pointer-events: auto; overflow-wrap: anywhere;
+      }
+      [data-ga-flow-controls] :is(h2, p) { margin: 0 0 var(--ga-space-md, .75rem); }
+      [data-ga-run-ready][hidden], #pause[hidden], #end-reset[hidden] { display: none !important; }
+      [data-ga-flow-controls] button { min-height: 44px; min-width: 44px; pointer-events: auto; }
+      [data-ga-flow-controls] button + button { margin-inline-start: var(--ga-space-sm, .5rem); }
+      [data-ga-flow-controls] > button { position: absolute; inset-inline-end: var(--ga-space-sm, .5rem); top: 25%; }
+    `;
+    document.head.append(style);
+
+    function element(tag, parent) {
+      const el = document.createElement(tag);
+      parent.append(el);
+      return el;
+    }
+    function panel() {
+      const el = element('dialog', host);
+      el.className = 'ga-panel';
+      el.setAttribute('aria-modal', 'true');
+      el.open = true;
+      return el;
+    }
+    function button(parent, name, action, existing) {
+      const el = existing ?? element('button', parent);
+      el.type = 'button';
+      el.classList.add('ga-button');
+      el.dataset.gaUi = name;
+      el.addEventListener('click', (event) => {
+        if (name === 'pause' && existing) event.stopImmediatePropagation();
+        else event.stopPropagation();
+        action();
+      }, { capture: name === 'pause' && Boolean(existing) });
+      return el;
+    }
+    const play = () => setState('playing');
+    const pause = button(host, 'pause', () => setState('paused'), document.querySelector('button#pause'));
+    const ready = authoredReady ?? panel();
+    const title = ready.querySelector('h2') ?? element('h2', ready);
+    const goal = ready.querySelector('[data-ga-goal]') ?? element('p', ready);
+    const rules = ready.querySelector('#rules') ?? element('p', ready);
+    const start = button(ready, 'start', play, ready.querySelector('[data-ga-ui="start"]'));
+    const menu = authoredReady ? document.querySelector('#menu') : panel();
+    const heading = menu.querySelector('h2') ?? element('h2', menu);
+    const resume = button(menu, 'resume', play, menu.querySelector('[data-ga-ui="resume"]'));
+    const reset = button(menu, 'reset', restart, menu.querySelector('[data-ga-ui="reset"]'));
+    const endReset = button(host, 'reset', restart, authoredReady && document.querySelector('#end-reset'));
+    for (const dialog of [ready, menu]) {
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+    }
+    (document.body || root).append(host);
+
+    const strings = {
+      en: { title: 'Ready to play', goal: 'Follow the prompts in the game.',
+        first: 'Start with Enter or Space.', second: 'Press Esc to pause or resume.',
+        start: 'Start', pause: 'Pause', heading: 'Paused', resume: 'Resume', reset: 'Restart', endReset: 'Back to start' },
+      zh: { title: '准备开始', goal: '跟随游戏提示完成目标。',
+        first: '按回车键或空格键开始。', second: '按 Esc 暂停或继续。',
+        start: '开始', pause: '暂停', heading: '已暂停', resume: '继续', reset: '重来', endReset: '返回开始' },
+    };
+    const sourceTitle = [...document.querySelectorAll('[data-ga-copy="title"]')].find((el) => !ready.contains(el));
+    const sourceGoal = [...document.querySelectorAll('[data-ga-goal], #goal, #brief')].find((el) => !ready.contains(el));
+    function translate() {
+      const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
+      title.textContent = sourceTitle?.textContent.trim() || document.title || copy.title;
+      goal.textContent = sourceGoal?.textContent.trim() || copy.goal;
+      rules.textContent = `${copy.first} ${copy.second}`;
+      for (const [key, el] of Object.entries({ start, pause, heading, resume, reset })) {
+        if (el.textContent !== copy[key]) el.textContent = copy[key];
+      }
+      endReset.textContent = copy.endReset;
+      ready.setAttribute('aria-label', title.textContent);
+      menu.setAttribute('aria-label', heading.textContent);
+    }
+    const observer = new MutationObserver(translate);
+    observer.observe(root, { attributes: true, attributeFilter: ['lang'] });
+    for (const source of [sourceTitle, sourceGoal, document.querySelector('title')]) {
+      if (source) observer.observe(source, { childList: true, subtree: true, characterData: true });
+    }
+    translate();
+
+    const allowed = '[data-ga-ui="start"], [data-ga-ui="pause"], [data-ga-ui="resume"], [data-ga-ui="reset"], [data-ga-locale-switch], #mute, #sound, .toggles';
+    function gate(event) {
+      const state = root.dataset.gaState;
+      const control = event.target.closest?.(allowed);
+      let action;
+      if (event.type === 'keydown' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (event.key === 'Escape' && state === 'playing') action = () => setState('paused');
+        if (event.key === 'Escape' && state === 'paused') action = play;
+        if (event.key.toLowerCase() === 'r' && state === 'paused') action = () => reset.click();
+        if (event.key.toLowerCase() === 'r' && state === 'ended') action = restart;
+        if ((event.key === 'Enter' || event.key === ' ') && state === 'ready' && (!control || control === start)) action = play;
+      }
+      if (action) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) action();
+      } else if (state === 'ready' || state === 'paused') {
+        // Keep native menu navigation available while blocking gameplay listeners.
+        const menuField = state === 'paused' && event.target.closest?.('input, select, label') && menu.contains(event.target);
+        if (menuField) return;
+        if (event.type === 'keydown' || !control) {
+          if (!control && event.key !== 'Tab') event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }
+    }
+    for (const type of ['keydown', 'pointerdown', 'click']) window.addEventListener(type, gate, true);
+
+    return {
+      show(state) {
+        if (state === 'playing' && (ready.contains(document.activeElement) || menu.contains(document.activeElement))) {
+          document.activeElement.blur();
+        }
+        ready.hidden = state !== 'ready';
+        menu.hidden = state !== 'paused';
+        pause.hidden = state !== 'playing';
+        endReset.hidden = state !== 'ended';
+        if (state === 'ready') start.focus({ preventScroll: true });
+        if (state === 'paused') resume.focus({ preventScroll: true });
+      },
+    };
+  }
+})();
+</script>
+<script>(() => {
+  // src/game-core.js
+  var HOMES = ["101", "102", "201", "202", "301", "302", "401", "402", "501", "502"];
+  var MONEY = new Intl.NumberFormat("ko-KR");
+  var won = (value) => MONEY.format(value) + "원";
+  var sum = (values) => values.reduce((total, value) => total + value, 0);
+  function initialState(scenario = "summer") {
+    return {
+      scenario,
+      phase: "working",
+      month: 0,
+      step: 0,
+      selected: 5,
+      cleaning: 120000,
+      reserve: 20000,
+      late: false,
+      collectOld: true,
+      power: [180, 200, 220, 190, 210, scenario === "summer" ? 480 : 260, 200, 230, 180, 210],
+      water: [8, 9, 11, 8, 10, 12, 9, 10, 8, 10],
+      longFund: 1200000,
+      retirementCash: 1200000,
+      retirementLiability: 1200000,
+      operatingCash: 1e6,
+      receivable: 0,
+      issued: null,
+      history: [],
+      feedback: "",
+      feedbackTerm: "",
+      ownerRefund: 0,
+      paused: false
+    };
+  }
+  function calculate(state) {
+    const commonTotal = 480000 + state.cleaning;
+    const common = commonTotal / HOMES.length;
+    const bills = HOMES.map((home, index) => {
+      const power = state.power[index] * 200;
+      const water = state.water[index] * 1000;
+      const utility = power + water + 5000;
+      return { home, common, power, water, sharedPower: 5000, utility, reserve: state.reserve, total: common + utility + state.reserve };
+    });
+    return { bills, commonTotal, utilityTotal: sum(bills.map((bill) => bill.utility)), total: sum(bills.map((bill) => bill.total)) };
+  }
+  function issue(state) {
+    if (state.phase !== "working" || state.step !== 3 || state.issued)
+      return state;
+    return {
+      ...state,
+      issued: calculate(state),
+      retirementLiability: state.retirementLiability + 1e5,
+      phase: "feedback",
+      feedbackTerm: "부과",
+      feedback: "열 집에 이번 달 고지서를 보냈어요. 받을 금액이 확정됐지만, 아직 입금된 것은 아니에요. 직원의 이번 달 퇴직급여 비용 10만원도 반영했어요."
+    };
+  }
+  function closeMonth(state) {
+    if (state.phase !== "working" || state.step !== 4 || !state.issued)
+      return state;
+    const bill = state.issued;
+    const newReceivable = state.late ? bill.bills[1].utility : 0;
+    const priorReceived = state.collectOld ? state.receivable : 0;
+    const received = bill.total - newReceivable;
+    const severance = state.month === 2 ? 1500000 : 0;
+    const record = {
+      month: state.month + 1,
+      assessed: bill.total,
+      received,
+      priorReceived,
+      unpaid: newReceivable,
+      reserve: state.reserve * 10,
+      provision: 1e5,
+      common: bill.commonTotal,
+      utilities: bill.utilityTotal,
+      bills: bill.bills,
+      severance,
+      cleaning: state.cleaning
+    };
+    return {
+      ...state,
+      phase: "feedback",
+      history: [...state.history, record],
+      longFund: state.longFund + record.reserve,
+      retirementCash: state.retirementCash + record.provision - severance,
+      retirementLiability: state.retirementLiability - severance,
+      operatingCash: state.operatingCash + priorReceived - newReceivable,
+      receivable: state.receivable - priorReceived + newReceivable,
+      feedbackTerm: "수납 · 월말결산",
+      feedback: `이번 달 부과 ${won(record.assessed)}, 당월분 수납 ${won(received)}.${priorReceived ? ` 지난 미납금 ${won(priorReceived)}도 받았어요.` : ""} ${newReceivable ? `102호 사용료 ${won(newReceivable)}은 미수금으로 남아요. 장부에서 지우지 않아요.` : "이번 달 고지한 금액을 모두 받았어요."}${severance ? " 준비한 퇴직급여 예금 150만원을 지급했고, 해당 직원의 충당부채도 0원이 됐어요." : ""}`
+    };
+  }
+  function advance(state) {
+    if (state.phase !== "feedback")
+      return state;
+    if (state.step < 4)
+      return { ...state, phase: "working", step: state.step + 1, feedback: "" };
+    if (state.month === 2)
+      return { ...state, phase: "ended", feedback: "" };
+    return {
+      ...state,
+      month: state.month + 1,
+      step: 0,
+      phase: "working",
+      issued: null,
+      late: false,
+      collectOld: true,
+      feedback: "",
+      power: state.power.map((value, index) => Math.min(700, Math.max(0, value + (state.month === 0 ? index === 5 ? -80 : 20 : -20))))
+    };
+  }
+
+  // src/game-scenes.js
+  var STEPS = ["공용 관리", "우리 집 사용량", "관리실의 부탁", "고지서 보내기", "입금과 마감"];
+  function ending(state) {
+    const assessed = sum(state.history.map((month) => month.assessed));
+    const received = sum(state.history.map((month) => month.received + month.priorReceived));
+    return `<div class="ending"><h2>세 달 운영을 마쳤어요.</h2></div>
+  <div class="ledger"><p><span>세 달 동안 부과</span><strong>${won(assessed)}</strong></p><p><span>실제로 수납</span><strong>${won(received)}</strong></p><p><span>아직 못 받은 돈</span><strong>${won(state.receivable)}</strong></p></div>
+  <p>${state.receivable ? `${won(state.receivable)}은 다음에 받을 사용료예요.` : "세 달간 부과한 돈을 전부 받았어요."}</p>
+  <template data-term="세 달의 기록 읽기">
+  <p>부과액에서 수납액을 빼면 아직 못 받은 금액이 나와요. 부과와 수납을 따로 기록했기 때문에 확인할 수 있어요.</p>
+  <ul class="reflection"><li>주요 수리를 위해 <strong>${won(state.longFund)}</strong>을 따로 모았어요. 세입자 반환금은 여기서 빼지 않았어요.</li><li>202호 집주인에게 <strong>${won(state.ownerRefund)}</strong> 반환을 안내했어요. 실제 반환 완료를 뜻하는 기록은 아니에요.</li><li>직원의 퇴직급여 <strong>1,500,000원</strong>을 지급했어요. 월별 준비 덕분에 마지막 달에 비용을 또 걷지 않았어요.</li></ul>
+  <p>월별 내역은 아래 ‘장부’에서 볼 수 있어요. 다음에는 청소 횟수나 사용량, 납부 시점을 바꿔 보세요.</p><button data-action="restart" data-ga-ui="reset">처음 조건으로 다시</button></template>
+  <button data-action="replay" class="primary">다른 사용량으로 다시</button>`;
+  }
+  var button = (action, text, primary = false) => `<button data-action="${action}" class="${primary ? "primary" : ""}">${text}</button>`;
+  var explain = (term, text) => `<template data-term="${term}"><p>${text}</p></template>`;
+  function scene(state) {
+    const calc = calculate(state);
+    const current = calc.bills[state.selected];
+    switch (state.step) {
+      case 0:
+        return `
+      <h2 data-ga-goal>청소 횟수와 비용을 비교해요.</h2>
+      <div class="choices">
+        <button data-cleaning="120000" aria-pressed="${state.cleaning === 120000}"><strong>주 2회 청소</strong><span>단지 월 120,000원 · 기본 돌봄</span></button>
+        <button data-cleaning="180000" aria-pressed="${state.cleaning === 180000}"><strong>주 3회 청소</strong><span>단지 월 180,000원 · 현관을 더 자주</span></button>
+      </div>
+      <div class="equation"><span>열 집 공용 관리비</span><b>${won(calc.commonTotal)}</b><span>한 집 몫</span><b>${won(current.common)}</b></div>
+      ${explain("균등부과원칙 · 공용부분", "함께 쓰는 곳의 비용을 정해진 기준과 기간에 맞춰 나눠요. 이 모형은 모든 집의 공급면적이 같아요. 모든 아파트가 무조건 세대 수로 똑같이 나누는 것은 아니에요.<br>직접 고용 인건비 30만원 + 퇴직급여 비용 10만원 + 승강기 5만원 + 수선유지 3만원 + 선택한 청소비를 합쳤어요.")}
+      ${button("confirm-common", "이 돌봄으로 한 달 운영하기", true)}`;
+      case 1: {
+        return `
+        <h2 class="meter-task-title">쓴 만큼 나눠 봐요.</h2>
+        <div id="home-picker" class="home-picker" aria-label="검침할 집">${HOMES.map((home, index) => `<button data-home="${index}" data-ga-action="home:${index}" aria-pressed="${index === state.selected}">${home}호</button>`).join("")}</div>
+        <div class="meter"><label for="power">전기 사용량 <b id="power-value">${state.power[state.selected]} kWh</b></label><div class="slider"><button data-adjust="power:-20" aria-label="전기 20킬로와트시 줄이기">−</button><input id="power" type="range" min="0" max="700" step="10" value="${state.power[state.selected]}"><button data-adjust="power:20" aria-label="전기 20킬로와트시 늘리기">+</button></div></div>
+        <div class="meter"><label for="water">수도 사용량 <b id="water-value">${state.water[state.selected]}㎥</b></label><div class="slider"><button data-adjust="water:-1" aria-label="수도 1세제곱미터 줄이기">−</button><input id="water" type="range" min="0" max="30" step="1" value="${state.water[state.selected]}"><button data-adjust="water:1" aria-label="수도 1세제곱미터 늘리기">+</button></div></div>
+        <template id="usage-result" data-term="수익자부담원칙"></template>
+        ${button("confirm-usage", "이 사용량으로 검침 마치기", true)}`;
+      }
+      case 2: {
+        switch (state.month) {
+          case 0:
+            return `
+          <h2>큰 수리를 나눠 준비해요.</h2>
+          <p>승강기 부품 교체를 위한 승인된 가상 계획을 비교해 보세요.</p>
+          <div class="choices"><button data-reserve="20000" aria-pressed="${state.reserve === 20000}"><strong>기본 계획</strong><span>집마다 월 20,000원 · 3개월 뒤 180만원</span></button><button data-reserve="30000" aria-pressed="${state.reserve === 30000}"><strong>수선 범위가 넓은 계획</strong><span>집마다 월 30,000원 · 3개월 뒤 210만원</span></button></div>
+          ${explain("장기수선충당금 · 적립", `지금 단지에 모인 돈 120만원에 매달 ${won(state.reserve * 10)}을 더해요. 이 돈은 소유자가 부담하고, 계획된 주요 시설 수리에 써요.</p><p>현실에서는 관리소장이 마음대로 금액을 정하지 않아요. 관리규약·장기수선계획과 정해진 절차를 따릅니다. 여기서는 승인된 가상 계획을 선택해요. 작은 일상 수선의 수선유지비와도 달라요.`)}
+          ${button("confirm-reserve", "이 계획으로 세 달 준비하기", true)}`;
+          case 1:
+            return `
+          <p class="voice">“이사 가는데, 대신 낸 돈은 누가 돌려주나요?” <span>— 202호 세입자</span></p>
+          <h2>집주인에게 정산을 안내해요.</h2>
+          <p>202호가 대신 낸 장기수선충당금은 <strong>${won(240000 + state.reserve)}</strong>이에요.</p>
+          <div class="flow"><strong>집주인</strong><span aria-hidden="true">→</span><strong>세입자</strong></div>
+          ${explain("소유자 부담 · 납부확인서", `관리실은 납부확인서를 발급해요. 반환 의무는 소유자에게 있어요. 202호 본인 거주기간의 이전 24만원과 지난달 ${won(state.reserve)}을 합친 금액이에요.</p><details id="refund-comparison"><summary>단지 적립금에서 빼면?</summary><p>실제 수선 예금은 ${won(state.longFund)}이에요. 여기서 잘못 돌려주면 ${won(state.longFund - 240000 - state.reserve)}으로 줄어들겠죠. 이 비교로 실제 잔액은 바뀌지 않아요.</p></details><p>집주인과 세입자 사이의 정산이므로 단지 수선 예금에서는 빼지 않아요.`)}
+          ${button("confirm-refund", "납부확인서를 발급하고 정산 안내하기", true)}`;
+          case 2:
+            return `
+          <p class="voice">“직원의 퇴직급여 150만원을 지급할 때예요.”</p>
+          <h2>미리 준비한 돈을 써요.</h2>
+          <div class="flow"><span>기존 120만원</span><span>+ 월 10만원 × 3</span><strong>= 150만원</strong></div>
+          ${explain("퇴직급여충당금 · 월별계상", '장부에 미리 잡아 둔 의무는 퇴직급여충당부채, 실제 준비한 돈은 예금이에요. 이 모형에서는 둘 다 준비해요.</p><p>지급 자격을 갖춘 직접 고용 직원의 금액이 150만원으로 확정된 상황이에요. 실제 계산식과 적립액은 다를 수 있어요.</p><details id="severance-comparison"><summary>150만원을 이번 달에 또 걷으면?</summary><p>이미 월별로 부담한 비용을 다시 걷으면 이중 부담이에요. 집마다 15만원이 불필요하게 늘겠죠. 실제 고지서에는 더하지 않았어요.</p></details><p>매달 10만원씩 준비해 마지막 달에 비용을 몰지 않았어요.')}
+          ${button("confirm-severance", "준비한 돈으로 월말 지급 예약하기", true)}`;
+          default:
+            throw new RangeError("Unknown month");
+        }
+      }
+      case 3:
+        return `
+      <h2>이대로 고지할까요?</h2>
+      <p>열 집에 알릴 금액이에요. 아직 입금된 돈은 아니에요.</p>
+      <div class="ledger" tabindex="0" role="region" aria-label="열 집 부과 내역"><p><span>함께 관리하는 비용</span><strong>${won(calc.commonTotal)}</strong></p><p><span>전기·수도 사용료 등</span><strong>${won(calc.utilityTotal)}</strong></p><p><span>장기수선충당금</span><strong>${won(state.reserve * 10)}</strong></p><p class="total"><span>열 집에 부과할 금액</span><strong>${won(calc.total)}</strong></p></div>
+      ${explain("관리비 · 사용료 · 부과", "고지서 한 장에 같이 보여도 성격은 달라요. 청소·직원 비용은 관리비, 전기·수도는 사용료 등이에요. 장기수선충당금은 따로 구분해요. 부과는 받을 돈을 정해 알리는 일, 수납은 실제로 받는 일이에요.")}
+      ${button("issue", "열 집에 고지서 보내기", true)}`;
+      case 4:
+        return `
+      <h2>받은 돈을 기록해요.</h2>
+      <p>102호 사용료 ${won(state.issued.bills[1].utility)}의 입금 시점을 골라요.</p>
+      <div class="choices"><button data-late="false" aria-pressed="${!state.late}"><strong>이번 달 모두 입금</strong><span>당월 미납금 없이 마감</span></button><button data-late="true" aria-pressed="${state.late}"><strong>사용료는 다음에 입금</strong><span>미수금으로 남기고 마감</span></button></div>
+      ${state.receivable ? `<label class="check"><input id="collect-old" type="checkbox" ${state.collectOld ? "checked" : ""}>지난 미납금 ${won(state.receivable)}도 오늘 받기</label>` : ""}
+      ${explain("수납 · 미수금 · 월말결산", "이 모형에서는 102호의 관리비와 장기수선충당금은 이미 입금을 확인한 상황이에요. 남은 사용료의 입금 시점만 고르고, 확인한 내용을 한 번에 기록해요.</p><p>미납이 있어도 비용이 사라지지는 않아요. 아직 못 받은 돈을 남기고, 나중에 받으면 미수금을 줄여요. 체험에서는 부과와 수납을 같은 달에 이어 보여 주지만 실제 일정은 단지마다 달라요.")}
+      ${state.month === 2 ? '<p class="settlement-note">예약한 퇴직급여 150만원도 함께 지급해요.</p>' : ""}
+      ${button("close", "입금 기록하고 이달 마감하기", true)}`;
+      default:
+        throw new RangeError("Unknown step");
+    }
+  }
+
+  // src/game-rules.js
+  var choice = (id) => ({ id, ...id === "pause" ? { idle: true } : {} });
+  var feedback = (state, term, text) => ({ ...state, phase: "feedback", feedbackTerm: term, feedback: text });
+  function legalActions(state) {
+    if (state.paused)
+      return [choice("pause")];
+    const homes = HOMES.map((_, index) => choice(`home:${index}`));
+    switch (state.phase) {
+      case "ended":
+        return [];
+      case "feedback":
+        return [choice("continue"), choice("pause")];
+      case "working": {
+        const base = [choice("pause")];
+        switch (state.step) {
+          case 0:
+            return [choice("confirm-common"), choice("cleaning:120000"), choice("cleaning:180000"), ...base];
+          case 1:
+            return [choice("confirm-usage"), ...Array.from({ length: 71 }, (_, value) => choice(`power:${value * 10}`)), ...Array.from({ length: 31 }, (_, value) => choice(`water:${value}`)), ...homes, ...base];
+          case 2: {
+            switch (state.month) {
+              case 0:
+                return [choice("confirm-reserve"), choice("reserve:20000"), choice("reserve:30000"), ...base];
+              case 1:
+                return [choice("confirm-refund"), ...base];
+              case 2:
+                return [choice("confirm-severance"), ...base];
+              default:
+                throw new RangeError("Unknown month");
+            }
+          }
+          case 3:
+            return [choice("issue"), ...base];
+          case 4:
+            return [choice("close"), choice("late:false"), choice("late:true"), ...state.receivable ? [choice("collect:true"), choice("collect:false")] : [], ...base];
+          default:
+            throw new RangeError("Unknown step");
+        }
+      }
+      default:
+        throw new RangeError("Unknown phase");
+    }
+  }
+  function transition(state, id) {
+    if (!legalActions(state).some((action) => action.id === id))
+      return state;
+    const [kind, value] = id.split(":");
+    switch (kind) {
+      case "home":
+        return { ...state, selected: Number(value) };
+      case "cleaning":
+        return { ...state, cleaning: Number(value) };
+      case "reserve":
+        return { ...state, reserve: Number(value) };
+      case "late":
+        return { ...state, late: value === "true" };
+      case "collect":
+        return { ...state, collectOld: value === "true" };
+      case "power":
+      case "water":
+        return { ...state, [kind]: state[kind].map((amount, index) => index === state.selected ? Number(value) : amount) };
+      case "pause":
+        return { ...state, paused: !state.paused };
+      case "confirm-common":
+        return feedback(state, "기간에 맞게, 정한 기준대로", `이번 달 돌봄 계획을 정했어요. 선택한 청소비는 단지 월 ${won(state.cleaning)}. 같은 면적의 열 집은 공용 관리비를 집마다 ${won(calculate(state).bills[0].common)} 부담해요. 퇴직급여 비용도 매달 10만원씩 나눠 반영해요.`);
+      case "confirm-usage":
+        return feedback(state, "수익자부담원칙", `${HOMES[state.selected]}호의 세대 전기료는 ${won(state.power[state.selected] * 200)}, 수도료는 ${won(state.water[state.selected] * 1000)}. 사용한 만큼 해당 집의 몫이 돼요. 모형 단가로 계산한 예시이며 실제 전기·수도 요금표는 아니에요.`);
+      case "confirm-reserve":
+        return feedback(state, "장기수선충당금", `집마다 월 ${won(state.reserve)}을 별도로 부과할 거예요. 세 달 뒤 목표는 ${won(1200000 + state.reserve * 30)}. 아직 부과·수납 전이라 예금은 늘지 않았어요.`);
+      case "confirm-refund": {
+        const ownerRefund = 240000 + state.reserve;
+        return feedback({ ...state, ownerRefund }, "장기수선충당금은 소유자 부담", `납부확인서를 발급하고 집주인에게 ${won(ownerRefund)} 반환을 안내했어요. 단지의 장기수선 예금 ${won(state.longFund)}은 그대로예요. 반환 완료 여부는 당사자 사이에서 확인해야 해요.`);
+      }
+      case "confirm-severance":
+        return feedback(state, "퇴직급여충당금의 월별계상", "월말 수납 뒤 준비한 예금에서 150만원을 지급하기로 했어요. 지금은 예약만 했어요. 장기수선 예금은 건드리지 않아요.");
+      case "issue":
+        return issue(state);
+      case "close":
+        return closeMonth(state);
+      case "continue":
+        return advance(state);
+      default:
+        throw new RangeError("Unknown legal action");
+    }
+  }
+  var rules = {
+    init: (seed) => initialState(seed % 2 ? "summer" : "mild"),
+    status: (state) => state.phase === "ended" ? "won" : "playing",
+    actions: legalActions,
+    apply(state, action) {
+      Object.assign(state, transition(state, action.id));
+    },
+    progress: (state) => state.phase === "ended" ? 1 : (state.month * 5 + state.step) / 15,
+    phase: (state) => `${state.phase}:${state.month}:${state.step}`,
+    tags(state, action) {
+      if (action.id === "confirm-common")
+        return ["K1:follow"];
+      if (action.id === "confirm-usage")
+        return ["K2:follow"];
+      if (action.id === "confirm-reserve" || action.id === "confirm-refund")
+        return ["K3:follow"];
+      if (action.id === "issue" || action.id === "close")
+        return ["K4:follow"];
+      if (action.id === "confirm-severance")
+        return ["K5:follow"];
+      return [];
+    }
+  };
+
+  // src/pixel-world.js
+  var WORLD_WIDTH = 320;
+  var WORLD_HEIGHT = 400;
+  var ROOMS = Object.freeze(Array.from({ length: 10 }, (_, index) => Object.freeze({
+    index,
+    home: `${Math.floor(index / 2) + 1}0${index % 2 + 1}`,
+    x: index % 2 ? 174 : 24,
+    y: 284 - Math.floor(index / 2) * 58,
+    w: 122,
+    h: 52
+  })));
+  var SPRITES = {
+    sofa: ["..aaaaaaaaaa..", ".abbbbbbbbbba.", ".abbbbabbbbba.", "aabbbbabbbbaa", "acccccccccccca", "acccccccccccca", ".aaaaaaaaaaaa.", "..dd......dd.."],
+    bed: ["aa............", "abbbbbaaaaaaa.", "abbbbcfffffffa", "addddcfffffffa", "addddcfffffffa", "aaaaaaaaaaaaaa", ".dd........dd."],
+    desk: ["....aaaaaa....", "....abbbba....", "....abbbba....", "......aa......", "cccccccccccccc", ".dd........dd.", ".dd........dd.", ".dd........dd."],
+    shelf: ["aaaaaaaaaa", "abbbcdddba", "abbbcdddba", "aaaaaaaaaa", "addbbccdda", "addbbccdda", "aaaaaaaaaa", ".aa....aa."],
+    kitchen: ["..aa.....aa...", "..ab.....ab...", "cccccccccccccc", "addddaddddddda", "adeedadffeeeda", "addddaddddddda", "aaaaaaaaaaaaaa", ".aa........aa."],
+    piano: ["aaaaaaaaaaaaaa", "abbbbbbbbbbbba", "abbbbbbbbbbbba", "acccccccccccca", "adadadadadadda", "aaaaaaaaaaaaaa", ".aa........aa.", ".aa........aa."],
+    easel: ["...aaaaaaa...", "...abbbbba...", "...abccba....", "...abcccba...", "...aaaaaaa...", "..aaaaaaaaa..", "...aa...aa...", "..aa.....aa.."],
+    table: ["...eeee....", "...ebbe....", "aaaaaaaaaaa", "accccccccca", ".aa.....aa.", ".aa.....aa."],
+    plant: ["...b....", ".bbb..b.", "..bbbbb.", "....bb..", ".bb.b...", "..bbb...", "...aa...", "..aaaa..", "..acaa..", "...aa..."],
+    cat: ["a...a...", "ababa...", "abbbb...", ".aaaa..a", ".aaaaaaa", "..a..a.."]
+  };
+  var DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
+  var HOMES2 = [
+    ["#d4c6a4", "#b78058", "#bd6357", "sofa", "shelf"],
+    ["#b7ccbd", "#aa855c", "#548e83", "kitchen", "table"],
+    ["#c2c5d9", "#b38c70", "#8276a4", "bed", "desk"],
+    ["#dfc4ac", "#bd8a61", "#ce9151", "piano", "shelf"],
+    ["#b7cbd3", "#9c8270", "#568fa4", "desk", "sofa"],
+    ["#d8c9b1", "#b78962", "#b66645", "sofa", "kitchen"],
+    ["#cad0ab", "#a38661", "#789452", "easel", "table"],
+    ["#d7bfc5", "#b48b77", "#b76586", "bed", "shelf"],
+    ["#bad1cc", "#9f8568", "#4e938b", "kitchen", "desk"],
+    ["#dcd0b0", "#b28b5b", "#b69646", "piano", "bed"]
+  ];
+  var SEASONS = [
+    { sky: "#acd8de", distant: "#8cbdc6", leaf: "#628c59", light: "#91b965", flower: "#f5c1a3" },
+    { sky: "#b6d5d8", distant: "#97babb", leaf: "#577e53", light: "#91ac61", flower: "#f4dd9c" },
+    { sky: "#d8c5b6", distant: "#b2a9b4", leaf: "#a57a4a", light: "#d2ab68", flower: "#efc391" }
+  ];
+  function tint(hex, amount) {
+    const rgb = hex.slice(1).match(/../g).map((value) => Math.max(0, Math.min(255, parseInt(value, 16) + amount)));
+    return `rgb(${rgb.join(",")})`;
+  }
+  function sprite(rect, name, options) {
+    const { x, y, palette, scale = 2 } = options;
+    SPRITES[name].forEach((row, dy) => [...row].forEach((cell, dx) => {
+      if (cell !== ".")
+        rect(x + dx * scale, y + dy * scale, scale, scale, palette[cell]);
+    }));
+  }
+  function resident(rect, position, clothes) {
+    const { x, y, variant = 0, blink = false } = position;
+    const hair = ["#504039", "#866044", "#363c4c"][variant % 3];
+    const skin = ["#edbd8c", "#d89970", "#bf825f"][variant % 3];
+    rect(x + 2, y, 6, 2, hair);
+    rect(x + 1, y + 2, 8, 5, hair);
+    rect(x + 2, y + 3, 6, 5, skin);
+    rect(x + 6, y + 4, blink ? 2 : 1, 1, "#343d49");
+    rect(x + 2, y + 8, 6, 6, clothes);
+    rect(x, y + 9, 2, 4, skin);
+    rect(x + 8, y + 9, 2, 4, skin);
+    rect(x + 3, y + 8, 2, 2, "#f5e4bf");
+    rect(x + 2, y + 14, 2, 3, "#414553");
+    rect(x + 6, y + 14, 2, 3, "#414553");
+    rect(x + 1, y + 17, 3, 1, hair);
+    rect(x + 6, y + 17, 4, 1, hair);
+  }
+  function room(rect, area, state) {
+    const { x, y, w, h, index, home } = area;
+    const [wall, wood, accent, left, right] = HOMES2[index];
+    const power = state.power[index];
+    const brightness = Math.round(power / 700 * 34) - 18;
+    const palette = { a: "#625344", b: "#f4e7c7", c: accent, d: wood, e: "#5d8c85", f: accent };
+    rect(x, y, w, h, tint(wall, brightness));
+    for (let dx = 4;dx < w; dx += 9) {
+      rect(x + dx, y + 4, 1, 30, tint(wall, brightness - 9));
+      rect(x + dx + 2, y + 17, 1, 1, tint(wall, brightness + 12));
+    }
+    rect(x, y + 35, w, 2, "#8d7763");
+    rect(x, y + 37, w, 15, wood);
+    for (let dy = 40;dy < 52; dy += 5) {
+      rect(x, y + dy, w, 1, tint(wood, -15));
+      for (let dx = dy % 2 * 9 + 8;dx < w; dx += 22)
+        rect(x + dx, y + dy - 3, 1, 3, tint(wood, -15));
+    }
+    rect(x + 8, y + 10, 25, 23, "#655b54");
+    rect(x + 10, y + 12, 21, 19, "#c2e2dc");
+    rect(x + 11, y + 13, 8, 7, SEASONS[state.month].sky);
+    rect(x + 12, y + 24, 18, 6, SEASONS[state.month].distant);
+    rect(x + 20, y + 11, 2, 21, "#f4e7c7");
+    rect(x + 9, y + 21, 23, 2, "#f4e7c7");
+    rect(x + 5, y + 9, 4, 24, accent);
+    rect(x + 32, y + 9, 4, 24, accent);
+    rect(x + 4, y + 8, 33, 2, "#74604d");
+    rect(x + 7, y + 33, 29, 2, "#f4e7c7");
+    rect(x + 43, y + 41, 37, 8, tint(accent, 15));
+    rect(x + 46, y + 43, 31, 4, tint(accent, 40));
+    sprite(rect, left, { x: x + 40, y: y + 25, palette });
+    sprite(rect, right, { x: x + 87, y: y + 26, palette });
+    sprite(rect, "plant", { x: x + 8, y: y + 34, scale: 1, palette: { a: "#b47050", b: "#5d8752", c: "#dfab72" } });
+    rect(x + 81, y + 9, 13, 11, "#79634d");
+    rect(x + 83, y + 11, 9, 7, "#f3dfb0");
+    rect(x + 84, y + 14, 3 + index % 4, 3, accent);
+    rect(x + 62, y + 2, 1, 6, "#6d6155");
+    if (power > 0) {
+      rect(x + 56, y + 12, 13, 2, tint("#e0c68b", Math.round(power / 25)));
+      rect(x + 59, y + 14, 7, 1, "#efdcb0");
+    }
+    rect(x + 58, y + 8, 9, 3, power ? "#f7d988" : "#8f9589");
+    rect(x + 56, y + 11, 13, 2, power ? "#fff0b0" : "#a4aa9b");
+    rect(x + 101, y + 7, 15, 7, "#ede6ce");
+    rect(x + 103, y + 11, 11, 1, "#7c938d");
+    if (power >= 300) {
+      rect(x + 104, y + 16, 1, 4, "#e1efe0");
+      rect(x + 110, y + 15, 1, 5, "#e1efe0");
+      rect(x + 114, y + 9, 1, 1, "#77aa65");
+    }
+    const frame = state.visualFrame || 0;
+    const shift = frame && index % 3 === 0 ? Math.floor((frame + index) % 6 / 3) : 0;
+    resident(rect, { x: x + 71 + shift, y: y + 31, variant: index, blink: frame > 0 && (frame + index) % 8 === 0 }, accent);
+    if (index === 2 || index === 7)
+      sprite(rect, "cat", { x: x + 21, y: y + 43, scale: 1, palette: { a: "#625344", b: "#f5d3a2" } });
+    rect(x + 2, y + 2, 15, 7, "#4d5255");
+    [...home].forEach((digit, place) => [...DIGITS[Number(digit)]].forEach((bit, pixel) => {
+      if (bit === "1")
+        rect(x + 4 + place * 4 + pixel % 3, y + 3 + Math.floor(pixel / 3), 1, 1, "#fff0ce");
+    }));
+    if (state.selected === index) {
+      rect(x, y, w, 2, "#ffe39a");
+      rect(x, y + h - 2, w, 2, "#ffe39a");
+      rect(x, y, 2, h, "#ffe39a");
+      rect(x + w - 2, y, 2, h, "#ffe39a");
+    }
+  }
+  function drawApartment(canvas, state) {
+    canvas.width = WORLD_WIDTH;
+    canvas.height = WORLD_HEIGHT;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    const rect = (x, y, w, h, color) => {
+      context.fillStyle = color;
+      context.fillRect(x, y, w, h);
+    };
+    const season = SEASONS[state.month];
+    rect(0, 0, 320, 400, season.sky);
+    rect(260, 14, 18, 18, "#f8e4b4");
+    rect(257, 17, 24, 12, "#f8e4b4");
+    [[14, 17], [195, 12], [288, 60]].forEach(([x, y]) => {
+      rect(x, y + 4, 24, 5, "#e8eee1");
+      rect(x + 5, y, 13, 5, "#e8eee1");
+    });
+    for (let i = 0;i < 8; i++) {
+      const x = i * 44 - 6, y = 214 + i % 3 * 21;
+      rect(x, y, 34, 139, season.distant);
+      for (let row = y + 7;row < 350; row += 15)
+        for (let col = x + 5;col < x + 30; col += 10)
+          rect(col, row, 4, 7, tint(season.distant, 12));
+    }
+    rect(0, 353, 320, 30, "#9caa80");
+    rect(0, 382, 320, 18, "#c9bda4");
+    rect(0, 383, 320, 2, "#e7d8ba");
+    rect(0, 397, 320, 3, "#8b8d81");
+    for (let x = 8;x < 320; x += 29)
+      rect(x, 386, 1, 10, "#aca58f");
+    rect(20, 44, 282, 297, "#665a53");
+    rect(18, 46, 6, 296, "#b99779");
+    rect(296, 46, 6, 296, "#b99779");
+    rect(148, 49, 24, 288, "#7d817b");
+    for (let floor = 0;floor < 5; floor++) {
+      const y = 52 + floor * 58;
+      rect(151, y + 9, 18, 39, "#505c61");
+      rect(153, y + 12, 14, 35, "#b0bdb7");
+      rect(159, y + 12, 2, 35, "#748b8a");
+      rect(155, y + 14, 2, 26, "#d5dbcd");
+      rect(156, y + 4, 8, 4, "#465755");
+      rect(158, y + 5, 4, 1, "#f0cf7c");
+      rect(169, y + 26, 2, 3, "#eddcaa");
+      rect(22, y + 52, 276, 4, "#dbc4a2");
+      rect(22, y + 56, 276, 2, "#8d7864");
+    }
+    ROOMS.forEach((area) => room(rect, area, state));
+    rect(15, 40, 290, 7, "#714d47");
+    rect(20, 35, 280, 5, "#b36d55");
+    for (let x = 24;x < 298; x += 12)
+      rect(x, 36, 8, 1, "#df9c72");
+    rect(34, 23, 19, 12, "#9d8272");
+    rect(32, 21, 23, 3, "#d3b59a");
+    rect(220, 23, 42, 11, "#e8dac0");
+    for (let x = 224;x < 260; x += 5)
+      rect(x, 26, 2, 5, "#a79986");
+    rect(78, 24, 98, 1, "#6d6856");
+    ["#e9dbbb", "#c77562", "#7395a0", "#d9b568"].forEach((color, i) => {
+      rect(81 + i * 23, 25, 14, 8 + i % 2 * 3, color);
+      rect(85 + i * 23, 24, 2, 2, "#655747");
+    });
+    rect(23, 342, 274, 33, "#c9ac85");
+    rect(23, 373, 274, 4, "#7f7260");
+    rect(139, 342, 42, 33, "#6b6258");
+    rect(143, 345, 34, 28, "#a9c8c0");
+    rect(159, 345, 2, 29, "#e6d4ad");
+    rect(154, 358, 2, 4, "#6d7467");
+    rect(164, 358, 2, 4, "#6d7467");
+    rect(135, 375, 50, 3, "#e8d6b4");
+    rect(131, 378, 58, 3, "#a2947e");
+    rect(39, 349, 32, 17, "#866b53");
+    for (let i = 0;i < 10; i++) {
+      const x = 41 + i % 5 * 6, y = 351 + Math.floor(i / 5) * 7;
+      rect(x, y, 4, 5, "#d4b688");
+      rect(x, y + 1, 4, 1, "#6c6556");
+      if (state.late && i === 1)
+        rect(x + 1, y + 2, 3, 3, "#f5e6be");
+    }
+    resident(rect, { x: state.phase === "feedback" ? 124 : 192, y: 360, variant: 1 }, "#6e8889");
+    rect(224, 361, 41, 3, "#846147");
+    rect(227, 365, 35, 3, "#a77c50");
+    rect(230, 368, 2, 8, "#675e50");
+    rect(258, 368, 2, 8, "#675e50");
+    [7, 303].forEach((x) => {
+      rect(x + 4, 339, 4, 39, "#876e50");
+      rect(x - 4, 334, 20, 20, season.leaf);
+      rect(x, 327, 12, 33, season.leaf);
+      rect(x - 1, 331, 13, 13, season.light);
+      rect(x + 3, 328, 5, 5, season.light);
+    });
+    [30, 80, 274].forEach((x) => {
+      rect(x, 377, 18, 5, "#a77959");
+      rect(x + 2, 370, 14, 7, season.leaf);
+      for (let i = 0;i < 3; i++) {
+        rect(x + 3 + i * 5, 368 + i % 2 * 2, 3, 3, season.flower);
+      }
+    });
+    if (state.phase === "ended")
+      for (let x = 100;x < 222; x += 12)
+        rect(x, 346, 6, 4, x % 24 ? "#db9674" : "#f4d78f");
+    if (state.paused) {
+      rect(152, 20, 4, 10, "#555c5c");
+      rect(160, 20, 4, 10, "#555c5c");
+    }
+  }
+
+  // src/game-ui.js
+  var $ = (selector) => document.querySelector(selector);
+  var kernel = window.GAKernel(rules);
+  var game = kernel.api;
+  window.__GA__ = game;
+  var requestedSeed = Number(new URLSearchParams(location.search).get("seed"));
+  var seed = Number.isSafeInteger(requestedSeed) && requestedSeed > 0 ? requestedSeed : 1;
+  game.reset(seed);
+  var state = kernel.S;
+  var uiReady = true;
+  var inspectedHome = state.selected;
+  var view = "work";
+  var book = "house";
+  var visualFrame = 0;
+  var renderQueued = false;
+  var fullRenderPending = false;
+  var focusPending = false;
+  var desk = $("#desk");
+  function paintScene() {
+    drawApartment($("#apartment-world"), { ...state, phase: uiReady ? "ready" : state.phase, selected: inspectedHome, visualFrame });
+  }
+  function setView(next, focus = false) {
+    view = next;
+    document.body.dataset.view = view;
+    $("#work-panel").hidden = view !== "work";
+    $("#ledger-panel").hidden = view !== "ledger";
+    $("#building").inert = matchMedia("(max-width:760px)").matches && view !== "world";
+    $("#building").querySelectorAll("[data-home]").forEach((button) => {
+      if (view === "world" && state.phase === "working" && state.step === 1)
+        button.dataset.gaAction = "home:" + button.dataset.home;
+      else
+        delete button.dataset.gaAction;
+    });
+    document.querySelectorAll(".dock [data-panel]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.panel === view)));
+    document.querySelectorAll("[data-book]").forEach((pane) => {
+      pane.hidden = pane.dataset.book !== book;
+    });
+    document.querySelectorAll("[data-ledger]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.ledger === book)));
+    if (focus && view === "ledger")
+      $("#ledger-label").focus({ preventScroll: true });
+    if (matchMedia("(max-width:760px)").matches && view === "work" && state.phase === "working" && state.step === 1 && getComputedStyle($(".world")).visibility === "visible") {
+      const world = $(".world"), map = $(".map-stage").getBoundingClientRect();
+      const room = ROOMS.find((item) => item.index === inspectedHome), scale = map.height / WORLD_HEIGHT;
+      world.scrollTop += map.top - world.getBoundingClientRect().top + room.y * scale - (world.clientHeight + 52 - room.h * scale) / 2;
+    } else if (view === "world")
+      $(".world").scrollTop = 0;
+  }
+  function renderWorld() {
+    const calc = state.issued || calculate(state);
+    const house = calc.bills[inspectedHome];
+    paintScene();
+    $("#building").innerHTML = ROOMS.map(({ index, home, x, y, w, h }) => {
+      return `<button class="home" data-home="${index}" ${state.phase === "working" && state.step === 1 ? `data-ga-action="home:${index}"` : ""} data-ga-world-object="home-${home}" style="left:${x / WORLD_WIDTH * 100}%;top:${y / WORLD_HEIGHT * 100}%;width:${w / WORLD_WIDTH * 100}%;height:${h / WORLD_HEIGHT * 100}%" aria-label="${home}호, ${won(calc.bills[index].total)}" aria-pressed="${index === inspectedHome}" ${state.paused ? "disabled" : ""}></button>`;
+    }).join("");
+    $("#map-selection").textContent = `${house.home}호 · ${won(house.total)}`;
+    if (!uiReady && !state.paused && state.phase === "working" && state.step === 0)
+      $("#work-label").textContent = `공용 관리 · 한 집 ${won(house.common)}`;
+    if (!uiReady && !state.paused && state.phase === "working" && state.step === 1)
+      $("#work-label").textContent = `${house.home}호 · 예상 ${won(house.total)}`;
+    if (!uiReady && !state.paused && state.phase === "working" && state.step === 3)
+      $("#work-label").textContent = "고지서 보내기 · 아직 입금 전";
+    $("#map-season").textContent = `${state.month + 7}월 · 같은 면적 · 예시`;
+    $("#ledger-home").innerHTML = HOMES.map((home, index) => `<option value="${index}" ${index === inspectedHome ? "selected" : ""}>${home}호</option>`).join("");
+    $("#ledger-home").disabled = state.paused;
+    $("#house-detail").innerHTML = `<h3>${house.home}호 고지서 <small>${state.issued ? "발행됨" : "미리보기"}</small></h3><dl><div><dt>공용 관리비</dt><dd>${won(house.common)}</dd></div><div><dt>세대 전기료</dt><dd>${won(house.power)}</dd></div><div><dt>세대 수도료</dt><dd>${won(house.water)}</dd></div><div><dt>공용 전기료</dt><dd>${won(house.sharedPower)}</dd></div><div><dt>장기수선충당금</dt><dd>${won(house.reserve)}</dd></div><div class="total"><dt>합계</dt><dd>${won(house.total)}</dd></div></dl>`;
+    $("#funds").innerHTML = `<div><span>장기수선 예금</span><b>${won(state.longFund)}</b></div><div><span>퇴직급여 예금</span><b>${won(state.retirementCash)}</b></div><div><span>퇴직급여충당부채</span><b>${won(state.retirementLiability)}</b></div><div><span>운영 예금</span><b>${won(state.operatingCash)}</b></div><div><span>아직 못 받은 사용료</span><b>${won(state.receivable)}</b></div>`;
+    $("#month-history").innerHTML = state.history.length ? state.history.map((month) => `<article class="history"><h3>${month.month + 6}월 마감</h3><p>부과 ${won(month.assessed)}<br>당월분 수납 ${won(month.received)}<br>이전 미납 수납 ${won(month.priorReceived)}<br>장기수선 적립 ${won(month.reserve)}<br>퇴직급여 비용 ${won(month.provision)}${month.severance ? "<br>퇴직급여 지급 1,500,000원" : ""}</p></article>`).join("") : "<p>아직 마감한 달이 없어요. ‘할 일’에서 첫 달을 마치면 기록이 여기에 남아요.</p>";
+    if ($("#usage-result")) {
+      const shared = sum(calc.bills.map((bill) => bill.power)) / 10;
+      $("#usage-result").innerHTML = `<p>전기 ${state.power[state.selected]}kWh × 200원 = <b>${won(house.power)}</b><br>수도 ${state.water[state.selected]}㎥ × 1,000원 = <b>${won(house.water)}</b></p><p>사용한 만큼 해당 집이 부담하는 것이 수익자부담원칙이에요. 다른 집의 전기·수도 몫은 바뀌지 않아요. 공용 전기료 ${won(house.sharedPower)}은 별도로 나눠요.</p><details id="equal-comparison"><summary>전기료를 똑같이 나누면?</summary><p>같게 나누면 집마다 ${won(shared)}. ${house.home}호는 실제 검침분 ${won(house.power)}과 ${won(Math.abs(shared - house.power))} 차이가 나요. 이 비교로 실제 고지서는 바뀌지 않아요.</p></details>`;
+    }
+    if ($("#power-value"))
+      $("#power-value").textContent = state.power[state.selected] + " kWh";
+    if ($("#water-value"))
+      $("#water-value").textContent = state.water[state.selected] + "㎥";
+    if ($("#power"))
+      $("#power").value = String(state.power[state.selected]);
+    if ($("#water"))
+      $("#water").value = String(state.water[state.selected]);
+  }
+  function render(focus = false) {
+    const phase = uiReady ? "ready" : state.phase;
+    $("#task-footer").replaceChildren();
+    document.documentElement.dataset.gaState = uiReady ? "ready" : state.paused ? "paused" : phase === "ended" ? "ended" : "playing";
+    document.body.dataset.phase = phase;
+    document.body.dataset.step = String(state.step);
+    $("#progress").textContent = phase === "ready" ? "10세대 · 3개월" : phase === "ended" ? "세 달 운영 완료" : `${state.month + 7}월 · 오늘 할 일 ${state.step + 1}/5`;
+    $("#work-label").textContent = state.paused ? "잠깐 쉬어가기" : phase === "ready" ? "느티나무 관리실" : phase === "ended" ? "세 달의 기록" : state.phase === "feedback" ? `${STEPS[state.step]} · 처리 완료` : STEPS[state.step];
+    $("#work-tab-label").textContent = phase === "ready" ? "시작" : phase === "ended" ? "마무리" : "할 일";
+    $("#progress-bar").value = state.phase === "ended" ? 15 : state.month * 5 + state.step;
+    $("#pause").hidden = uiReady || phase === "ended";
+    $("#pause").textContent = state.paused ? "이어서" : "쉬기";
+    $("#pause").dataset.gaUi = state.paused ? "resume" : "pause";
+    $("#pause").dataset.gaAction = "pause";
+    if (state.paused)
+      desk.innerHTML = `<h2 tabindex="-1">잠깐 쉬어도 괜찮아요.</h2><p>돈도 시간도 그대로예요. 이 창을 열어 둔 채 쉬세요. 창을 닫거나 새로고침하면 처음부터 시작해요.</p><div class="actions"><button class="primary" data-action="pause">이어서 하기</button><button data-action="restart">진행을 지우고 처음부터</button></div><p class="fine">키보드: Esc로 이어서 하기 · R로 처음부터 다시 시작</p>`;
+    else
+      switch (phase) {
+        case "ready":
+          desk.innerHTML = `<h2 class="ready-title" tabindex="-1">열 집의 하루,<br>내 손으로 돌보기.</h2><p class="intro" data-ga-goal>열 집의 관리비를 나누고, 부과한 돈과 받은 돈을 맞추며 세 달을 돌봐요.</p><button class="primary" data-action="start">관리실 문 열기</button><p class="fine">천천히 탐색하면 약 10–20분. 시간제한은 없어요.</p><details><summary>어떻게 놀면 되나요?</summary><ol class="opening"><li>집을 누르면 그 집의 고지서가 보여요.</li><li>생활과 사용량을 바꾸면 돈이 달라져요.</li><li>보낸 고지서와 받은 돈을 맞추며 세 달을 보내요.</li></ol><p class="fine">이 파일을 새로 열면 처음부터 시작해요. 중간에 쉴 때는 ‘쉬기’를 누르고 창을 열어 두세요.</p></details>`;
+          break;
+        case "working":
+          desk.innerHTML = scene(state);
+          break;
+        case "feedback":
+          desk.innerHTML = `<p class="chapter">${STEPS[state.step]} · 기록 완료</p><h2 tabindex="-1">${state.feedbackTerm}</h2><div class="feedback" data-ga-confirmed="${["confirm-common", "confirm-usage", ["confirm-reserve", "confirm-refund", "confirm-severance"][state.month], "issue", "close"][state.step]}"><p>${state.feedback}</p></div><button class="primary" data-action="continue">${state.step === 4 ? state.month === 2 ? "세 달의 기록 보기" : "다음 달 관리실 열기" : "다음 일 살펴보기"}</button>`;
+          break;
+        case "ended":
+          desk.innerHTML = ending(state);
+          break;
+        default:
+          throw new RangeError("Unknown phase");
+      }
+    renderWorld();
+    $("#boot-notice").hidden = true;
+    desk.querySelectorAll("[data-action]").forEach((button) => {
+      const action = button.dataset.action;
+      if (!["start", "restart", "replay"].includes(action))
+        button.dataset.gaAction = action;
+      if (button.classList.contains("primary") && action !== "start")
+        button.dataset.gaPrompt = action;
+      if (action === "start")
+        button.dataset.gaUi = "start";
+      if (action === "restart" || action === "replay")
+        button.dataset.gaUi = "reset";
+      if (action === "pause")
+        button.dataset.gaUi = "resume";
+    });
+    for (const key of ["cleaning", "reserve", "late"])
+      desk.querySelectorAll(`[data-${key}]`).forEach((button) => {
+        button.dataset.gaAction = `${key}:${button.dataset[key]}`;
+      });
+    const actions = desk.querySelector(".actions");
+    const primary = desk.querySelector(":scope > button.primary");
+    if (actions)
+      $("#task-footer").append(actions);
+    else if (primary)
+      $("#task-footer").append(primary);
+    const note = desk.querySelector("template[data-term]");
+    $("#task-footer").dataset.explanation = String(!!note);
+    if (note) {
+      const explainButton = document.createElement("button");
+      explainButton.id = "explain-task";
+      explainButton.className = "explain-button";
+      explainButton.textContent = "설명";
+      explainButton.setAttribute("aria-label", "왜 이렇게 계산하는지 설명 보기");
+      $("#task-footer").prepend(explainButton);
+    }
+    const estimate = desk.querySelector(".equation");
+    if (estimate)
+      $("#task-footer").prepend(estimate);
+    const settlement = desk.querySelector(".settlement-note");
+    if (settlement)
+      $("#task-footer").prepend(settlement);
+    if (state.phase === "working" && state.step === 3)
+      $("#task-footer").prepend(desk.querySelector(".ledger"));
+    setView(view);
+    if (focus) {
+      const heading = desk.querySelector("h1, h2");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      desk.scrollTop = 0;
+    }
+  }
+  kernel.on((event, action) => {
+    state = kernel.S;
+    if (event === "step" || event === "restore")
+      uiReady = false;
+    const movesOn = event === "reset" || event === "step" && /^(continue|confirm-|issue|close|pause)/.test(action.id);
+    if (movesOn)
+      view = "work";
+    if (event === "reset") {
+      uiReady = true;
+      visualFrame = 0;
+      inspectedHome = state.selected;
+      book = "house";
+    }
+    if (state.phase === "working" && state.step === 1)
+      inspectedHome = state.selected;
+    focusPending ||= movesOn;
+    fullRenderPending ||= !action || !/^(power|water):/.test(action.id);
+    if (renderQueued)
+      return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      state = kernel.S;
+      const active = document.activeElement;
+      const id = active?.matches("select,input") ? active.id : "";
+      const focusScope = active?.closest("#home-picker") ? "#home-picker " : "";
+      const selector = active?.matches(":focus-visible") && active.dataset ? Object.entries(active.dataset).find(([key]) => ["cleaning", "reserve", "late", "home"].includes(key)) : undefined;
+      if (fullRenderPending)
+        render(focusPending);
+      else {
+        renderWorld();
+      }
+      if (!focusPending && id)
+        $("#" + id)?.focus({ preventScroll: true });
+      else if (!focusPending && selector)
+        $(`${focusScope}[data-${selector[0]}="${selector[1]}"]`)?.focus({ preventScroll: true });
+      renderQueued = false;
+      fullRenderPending = false;
+      focusPending = false;
+    });
+  });
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("button");
+    if (!target)
+      return;
+    if (target.id === "info" || target.id === "explain-task") {
+      const note = target.id === "explain-task" ? desk.querySelector("template[data-term]") : null;
+      $("#general-help").hidden = !!note;
+      $("#context-explanation").hidden = !note;
+      $("#about-title").textContent = note ? note.dataset.term : "도움말과 사실 근거";
+      if (note)
+        $("#context-explanation").replaceChildren(note.content.cloneNode(true));
+      $("#about-dialog").showModal();
+      return;
+    }
+    if (target.id === "close-info") {
+      $("#about-dialog").close();
+      return;
+    }
+    if (target.dataset.panel) {
+      if (target.id === "map-selection")
+        book = "house";
+      setView(target.dataset.panel, true);
+      return;
+    }
+    if (target.dataset.ledger) {
+      book = target.dataset.ledger;
+      setView("ledger");
+      return;
+    }
+    if (target.id === "pause") {
+      game.step("pause");
+      return;
+    }
+    for (const key of ["home", "cleaning", "reserve", "late"]) {
+      if (target.dataset[key] !== undefined) {
+        if (key === "home") {
+          inspectedHome = Number(target.dataset.home);
+          if (state.phase === "working" && state.step === 1)
+            game.step(`home:${inspectedHome}`);
+          else
+            renderWorld();
+          book = "house";
+          setView(state.phase === "working" && state.step === 1 ? "work" : "ledger", true);
+          $("#home-picker")?.querySelector(`[data-home="${inspectedHome}"]`)?.focus({ preventScroll: true });
+        } else
+          game.step(`${key}:${target.dataset[key]}`);
+        return;
+      }
+    }
+    if (target.dataset.adjust) {
+      const [key, delta] = target.dataset.adjust.split(":");
+      const input = $("#" + key);
+      input.value = String(Math.min(Number(input.max), Math.max(0, Number(input.value) + Number(delta))));
+      game.step(`${key}:${input.value}`);
+      return;
+    }
+    const action = target.dataset.action;
+    if (!action)
+      return;
+    if (action === "start") {
+      uiReady = false;
+      view = "work";
+      render(true);
+      return;
+    }
+    if (action === "restart" || action === "replay") {
+      if ($("#about-dialog").open)
+        $("#about-dialog").close();
+      seed = action === "restart" ? 1 : seed + 1;
+      game.reset(seed);
+    } else
+      game.step(action);
+  });
+  document.addEventListener("input", (event) => {
+    if (state.phase !== "working" || state.paused)
+      return;
+    const key = event.target.id;
+    if (key !== "power" && key !== "water")
+      return;
+    game.step(`${key}:${event.target.value}`);
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.id === "collect-old") {
+      game.step(`collect:${event.target.checked}`);
+      $("#collect-old").focus({ preventScroll: true });
+    }
+    if (event.target.id === "ledger-home") {
+      inspectedHome = Number(event.target.value);
+      if (state.phase === "working" && state.step === 1)
+        game.step(`home:${inspectedHome}`);
+      else
+        renderWorld();
+      $("#ledger-home").focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+      return;
+    if ($("#about-dialog").open)
+      return;
+    if (event.key === "Escape" && view === "ledger") {
+      event.preventDefault();
+      setView("work");
+      return;
+    }
+    if (event.target.closest("input,select,textarea"))
+      return;
+    if (event.key === "Escape" && !uiReady && state.phase !== "ended") {
+      event.preventDefault();
+      game.step("pause");
+    } else if (event.key === "Enter" && uiReady && !event.target.closest("button,a,summary")) {
+      event.preventDefault();
+      uiReady = false;
+      view = "work";
+      render(true);
+    } else if (event.key.toLowerCase() === "r" && state.paused) {
+      event.preventDefault();
+      seed = 1;
+      game.reset(seed);
+    }
+  });
+  window.addEventListener("resize", () => setView(view));
+  render();
+  window.__GA_READY__ = true;
+  if (!new URLSearchParams(location.search).has("fast")) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion:reduce)");
+    let lastPaint = 0;
+    const animate = (now) => {
+      if (!document.hidden && !reducedMotion.matches && !uiReady && !state.paused && state.phase === "working" && now - lastPaint >= 400) {
+        visualFrame++;
+        lastPaint = now;
+        paintScene();
+      }
+      requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  }
+})();
+</script>
+</body>
+</html>
