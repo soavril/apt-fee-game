@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-build="e03501bc61c10dff">
+<html lang="ko" data-build="8d67009993df5ead">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -32,7 +32,7 @@
 const status = document.getElementById('offline-status');
 const retry = document.getElementById('retry');
 async function storedFilesReady() {
-  const cache = await caches.open('apt-fee-garden-e03501bc61c10dff');
+  const cache = await caches.open('apt-fee-garden-8d67009993df5ead');
   const files = await Promise.all(['./index.html','./manager-game.html','./bill-anatomy.html'].map(path => cache.match(new URL(path, location.href))));
   return files.every(Boolean);
 }
