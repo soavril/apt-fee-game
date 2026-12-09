@@ -4,309 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23294e40' d='M3 2h18v20H3z'/%3E%3Cpath fill='%23f5f2e9' d='M6 5h4v4H6zm8 0h4v4h-4zM6 12h4v4H6zm8 0h4v4h-4zM10 19h4v3h-4z'/%3E%3C/svg%3E">
-<title>우리 아파트 관리소장 — 급여·퇴직·관리비</title>
-<style>:root {
-  --bg:#e8eddf; --paper:#fffdf6; --ink:#253d35; --muted:#59685c;
-  --green:#315e4c; --on-green:#fffdf6; --clay:#9d4c35; --pale:#f4e2d0;
-  --sage:#e5eddf; --line:#bac7b3; --edge:#75876c; --radius:10px;
-  --hud-height:92px; --dock-height:76px; color-scheme:light dark;
-}
-* { box-sizing:border-box }
-html,body { margin:0; width:100%; height:100%; overflow:hidden }
-body { background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break:keep-all; overflow-wrap:anywhere; display:grid; grid-template-rows:minmax(var(--hud-height),auto) minmax(0,1fr) minmax(var(--dock-height),auto); height:100dvh }
-button,input,select { font:inherit }
-button,select,summary { cursor:pointer; touch-action:manipulation }
-button { min-height:44px; padding:10px 15px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); transition:background .14s,transform .14s }
-button:hover { background:var(--sage) }
-button:active { transform:translateY(1px) }
-button:disabled { opacity:.6; cursor:default }
-button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid var(--clay); outline-offset:3px }
-[hidden] { display:none!important }
-h1,h2,h3,p { margin-top:0 }
-h1 { margin:0; font-size:17px; line-height:1.4 }
-h2 { font-size:24px; line-height:1.35; letter-spacing:-.035em; margin-bottom:16px }
-h3 { font-size:19px; line-height:1.4 }
-p { margin-bottom:16px }
-b,strong,dd,output { font-variant-numeric:tabular-nums }
-a { color:var(--clay); text-underline-offset:4px }
-::selection { background:var(--pale); color:var(--ink) }
-.hud { padding:10px 28px 9px; background:var(--paper); display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:4px 20px; border-bottom:1px solid var(--line); z-index:3 }
-.brand { display:flex; align-items:center; gap:10px }
-.brand>div { min-width:0 }
-.brand svg { width:25px; height:29px; color:var(--clay); shape-rendering:crispEdges }
-.brand-subtitle { margin:1px 0 0; font-size:12px; line-height:1.45; color:var(--muted) }
-.hud-actions { display:flex; align-self:center; gap:8px }
-.hud-actions button { min-width:44px; padding:8px 12px; font-size:14px }
-.hud-status { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-size:13px }
-progress { width:150px; max-width:35vw; height:5px; border:0; appearance:none; background:var(--line); border-radius:5px }
-progress::-webkit-progress-bar { background:var(--line); border-radius:5px }
-progress::-webkit-progress-value { background:var(--green); border-radius:5px }
-.playfield { position:relative; min-height:0; overflow:hidden }
-.world { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:18px 454px 18px 24px; background:var(--bg); overflow-y:auto }
-body[data-view=world] .world { padding-right:24px }
-.world-title { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; max-width:570px; margin-bottom:12px; font-size:14px; position:sticky; top:0; background:var(--bg); z-index:1 }
-.world-title>span { font-weight:600 }
-.world-title button { font-size:13px; min-height:44px; padding:8px 12px; white-space:normal }
-.map-frame { flex:1; min-height:0; display:flex; justify-content:center; width:100%; container-type:size }
-.map-stage { position:relative; aspect-ratio:4/5; width:min(100%,80cqh); min-width:272px; height:auto; align-self:flex-start; overflow:hidden; box-shadow:0 8px 0 #9eaf8b }
-#apartment-world { display:block; width:100%; height:100%; image-rendering:pixelated }
-.room-hotspots { position:absolute; inset:0 }
-.room-hotspots .home { position:absolute; min-height:44px; padding:0; background:transparent; border:0; border-radius:0; box-shadow:none }
-.room-hotspots .home:hover { background:#fff6d52b }
-.room-hotspots .home:focus-visible { outline:3px dashed var(--clay); outline-offset:0; z-index:1 }
-.room-hotspots .home:disabled { opacity:1 }
-.world-hint { margin:16px 0 0; font-size:13px; color:var(--muted) }
-body:not([data-view=world]) .world-hint { visibility:hidden }
-.work-panel,.ledger-panel { position:absolute; z-index:2; top:18px; right:24px; bottom:18px; width:400px; display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 24px #263d3514; overflow:hidden }
-.work-panel { overflow:auto }
-.panel-header { min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 14px 7px 22px; border-bottom:1px solid var(--line); flex:none }
-.panel-header>strong { font-size:14px }
-.panel-header button { min-width:44px; min-height:44px; border:0; background:transparent; padding:4px; font-size:26px; line-height:1 }
-.panel-header h2 { margin:0; font-size:20px }
-.panel-scroll { padding:22px; overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-color:var(--edge) transparent; flex:1 }
-.work-panel .panel-scroll { min-height:3em }
-.panel-scroll>:last-child { margin-bottom:0 }
-.task-footer { flex:none; max-height:55%; overflow-y:auto; padding:14px 22px 18px; border-top:1px solid var(--line); background:var(--paper); display:grid; grid-template-columns:1fr; grid-auto-rows:max-content; gap:10px }
-.task-footer[data-explanation=true] { grid-template-columns:60px minmax(0,1fr) }
-.task-footer .equation { grid-column:1/-1 }
-.task-footer .ledger,.task-footer .settlement-note { grid-column:1/-1; margin:0 }
-.settlement-note { font-size:14px; color:var(--clay) }
-.explain-button { min-height:52px; padding:8px; font-size:14px; background:var(--sage) }
-.primary { width:100%; min-height:52px; background:var(--green); color:var(--on-green); border-color:var(--green); font-weight:750; padding:13px 20px; box-shadow:0 3px 0 var(--edge) }
-.primary:hover { background:var(--ink); color:var(--bg) }
-.ready-title { font-size:34px; line-height:1.3; margin-bottom:18px }
-.intro { font-size:17px; line-height:1.75 }
-.chapter { font-size:13px; color:var(--clay); font-weight:700; margin-bottom:12px }
-.voice { padding:14px 16px; background:var(--pale); border-radius:12px 12px 12px 2px; font-size:15px; margin-bottom:20px }
-.voice span { display:block; color:var(--muted); font-size:12px; margin-top:5px }
-.choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 }
-.choices button { text-align:left; padding:14px 12px; min-height:100px }
-.choices strong,.choices span { display:block }
-.choices strong { font-size:15px }
-.choices span { font-size:13px; line-height:1.6; margin-top:7px }
-.choices button[aria-pressed=true] { background:var(--sage); border-color:var(--edge) }
-.choices button[aria-pressed=true] strong::after { content:" · 선택"; font-size:12px }
-.fine,.fund-note { color:var(--muted); font-size:13px; line-height:1.7; margin-top:16px }
-.equation { display:grid; grid-template-columns:1fr auto; gap:8px 12px; font-size:14px }
-.equation b,.ledger strong,dl dd,#funds b { white-space:nowrap }
-.flow { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; padding:16px; background:var(--sage); border-radius:var(--radius); margin:18px 0; font-size:14px }
-.explain { padding:17px; background:var(--sage); border-radius:var(--radius); margin:20px 0; font-size:14px }
-.explain p { margin:7px 0 0 }
-.feedback { font-size:inherit; line-height:1.7; margin:18px 0 }
-label { font-size:14px; font-weight:600 }
-select { width:100%; background:var(--paper); color:var(--ink); padding:10px 12px; min-height:46px; border:1px solid var(--line); border-radius:var(--radius); margin-top:7px }
-.meter { margin:10px 0 }
-.panel-scroll > .meter:last-of-type,.panel-scroll > .choices:last-of-type { margin-bottom:0 }
-.meter label { display:flex; justify-content:space-between; gap:12px; margin-bottom:4px }
-.slider { display:grid; grid-template-columns:44px 1fr 44px; gap:10px; align-items:center }
-.slider button { padding:6px }
-.slider input { width:100%; min-width:0; accent-color:var(--green); height:44px; cursor:pointer }
-.home-picker { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:16px 0 }
-.home-picker button { min-height:44px; min-width:0; padding:6px 2px; font-size:14px; border-radius:7px }
-.home-picker button[aria-pressed=true] { background:var(--sage); border:1px solid var(--edge); font-weight:800; text-decoration:underline; text-underline-offset:3px }
-.ledger p { display:flex; justify-content:space-between; gap:12px; padding:12px 0; margin:0; border-bottom:1px solid var(--line); font-size:14px }
-.total { font-weight:750 }
-.ledger { margin:20px 0 }
-.check { display:flex; align-items:center; gap:10px; padding:12px 0; font-weight:400 }
-.check input { width:24px; height:24px; accent-color:var(--green); flex:none }
-.ledger-tabs { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); flex:none }
-.ledger-tabs button { flex:1; padding:8px 6px; font-size:13px; border:0; background:transparent }
-.ledger-tabs button[aria-pressed=true] { background:var(--sage); font-weight:750 }
-#house-detail { margin-top:24px }
-#house-detail h3 { display:flex; justify-content:space-between; gap:12px }
-#house-detail small { font-size:12px; font-weight:400; color:var(--muted) }
-dl { margin:0; font-size:14px }
-dl div { display:flex; justify-content:space-between; gap:16px; padding:7px 0 }
-dd { margin:0 }
-dl .total { border-top:1px solid var(--line); margin-top:10px; padding-top:14px; font-size:17px }
-#funds div { display:flex; justify-content:space-between; gap:12px; margin:14px 0; padding-bottom:12px; border-bottom:1px solid var(--line); font-size:14px }
-details { border-top:1px solid var(--line); margin-top:18px; padding:10px 0 }
-details:not([open]) > :not(summary) { display:none }
-.fine:empty { display:none }
-summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:650 }
-.term-note p { font-size:14px }
-.ending svg { width:56px; height:50px; color:var(--clay) }
-.ending h2 { font-size:28px }
-.reflection,.opening { padding-left:20px; font-size:14px }
-.reflection li,.opening li { margin:14px 0 }
-.actions { display:flex; flex-wrap:wrap; gap:10px }
-.actions>* { flex:1 1 100% }
-.history { border-bottom:1px solid var(--line); padding:16px 0 }
-.history p { font-size:14px }
-.dock { z-index:3; display:flex; justify-content:center; gap:8px; padding:8px 20px max(8px,env(safe-area-inset-bottom)); background:var(--paper); border-top:1px solid var(--line) }
-.dock button { width:120px; max-width:33%; border:0; display:flex; gap:9px; align-items:center; justify-content:center; border-radius:12px; font-size:14px; font-weight:650; background:transparent }
-.dock button[aria-pressed=true] { background:var(--sage); color:var(--green) }
-.dock svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
-dialog { width:min(620px,calc(100% - 24px)); max-height:88dvh; padding:0; border:1px solid var(--line); border-radius:16px; background:var(--paper); color:var(--ink); overflow:hidden }
-dialog[open] { display:flex; flex-direction:column }
-dialog::backdrop { background:#16271ee0 }
-.about-scroll { padding:22px; overflow:auto; min-height:0; font-size:14px }
-.sources li { margin:10px 0 }
-.course-entry button { display:block; width:100%; margin:12px 0; text-align:left }
-.course-document { margin:24px 0; padding-block:16px; border-block:1px solid var(--line) }
-.course-document h3 { margin-bottom:12px }
-.course-document h4 { font-size:16px; margin:18px 0 8px }
-.course-document p:last-child { margin-bottom:0 }
-.course-money { margin:16px 0 }
-.course-money div { flex-wrap:wrap; gap:4px 16px; border-bottom:1px solid var(--line); padding:10px 0 }
-.course-money dd { margin-left:auto }
-.course-notice,.course-result { background:var(--sage); padding:14px; border-radius:var(--radius); font-size:15px }
-.course-term p { margin:12px 0 }
-body[data-course]:not([data-course=""]) #desk > .choices { margin-bottom:16px }
-body[data-course]:not([data-course=""]) #desk > button { margin-block:8px 16px }
-input[data-course-field] { width:100%; min-height:46px; padding:10px; margin:8px 0 18px; border:1px solid var(--line); border-radius:var(--radius); color:var(--ink); background:var(--paper); caret-color:var(--clay) }
-body[data-course]:not([data-course=""]) .work-panel { height:auto; top:18px }
-body[data-course]:not([data-course=""]) .task-footer { max-height:45% }
-.boot-notice { position:fixed; inset:20px 20px auto; z-index:10; padding:20px; background:var(--pale); border:1px solid var(--line) }
-@media(max-width:760px) {
-  :root { --hud-height:86px; --dock-height:calc(70px + env(safe-area-inset-bottom)) }
-  .hud { padding:7px 16px; gap:3px 8px }
-  h1 { font-size:15px }
-  .brand { gap:8px }
-  .brand svg { width:22px; height:26px }
-  .hud-actions button { padding:7px 9px; font-size:13px }
-  .hud-status { font-size:12px; gap:12px }
-  .world,body[data-view=world] .world { padding:8px 16px 14px }
-  .world-title { gap:8px; margin-bottom:8px; font-size:12px }
-  .world-title button { max-width:55%; font-size:12px; padding:7px 9px }
-  .map-frame { flex:none; height:auto; min-height:0; container-type:normal }
-  .map-stage { width:100%; max-width:352px; height:auto; aspect-ratio:4/5 }
-  .world-hint { margin-top:16px; font-size:12px }
-  .work-panel,.ledger-panel { top:auto; left:8px; right:8px; bottom:0; width:auto; height:min(100%,max(72%,24em)); border-radius:18px 18px 0 0; box-shadow:0 -6px 20px #263d3517 }
-  body[data-course]:not([data-course=""]) .work-panel { top:auto; height:min(100%,max(84%,24em)) }
-  body[data-phase=ready] .work-panel { height:min(100%,max(51%,16em)) }
-  body[data-phase=working][data-step="1"] .work-panel { height:min(100%,max(76%,24em)) }
-  body[data-view=work][data-phase=working][data-step="1"] .world { bottom:76% }
-  body[data-phase=working][data-step="3"] .work-panel { height:min(100%,max(90%,24em)) }
-  body[data-view=ledger] .ledger-panel { height:84% }
-  .panel-header { min-height:51px; padding:4px 9px 4px 18px }
-  .panel-scroll { padding:18px }
-  .task-footer { padding:12px 18px 15px }
-  .ready-title { font-size:29px; margin-bottom:12px }
-  .intro { font-size:15px }
-  h2 { font-size:23px }
-  .voice { padding:12px 14px; font-size:14px; margin-bottom:17px }
-  .choices { margin:16px 0; gap:9px }
-  .choices button { padding:12px 10px }
-  .dock { gap:4px; padding-inline:12px }
-  .dock button { flex:1; max-width:none; width:auto; padding:7px 12px; flex-direction:column; gap:3px; font-size:12px }
-  .dock svg { width:20px; height:20px }
-}
-@media(max-height:650px) {
-  :root { --hud-height:64px; --dock-height:52px }
-  .hud { padding:5px 16px; gap:3px 8px }
-  .hud-actions { grid-column:2; grid-row:1/3; align-self:center }
-  .hud-status { grid-column:1; font-size:12px }
-  .hud-status progress { display:none }
-  .brand svg { height:22px }
-  .brand-subtitle { display:none }
-  .dock { padding-block:4px; flex-direction:row }
-  .dock button { flex-direction:row; gap:6px }
-  .world-hint { display:none }
-  .panel-scroll { padding:14px }
-  body[data-view=work][data-phase=working][data-step="1"] .world { bottom:0 }
-  .work-panel,.ledger-panel,body[data-phase=ready] .work-panel,body[data-phase=working][data-step="1"] .work-panel,body[data-phase=working][data-step="3"] .work-panel { top:8px; bottom:8px; height:auto }
-  body[data-phase=working][data-step="3"] #desk { display:none }
-  body[data-phase=working][data-step="3"] .task-footer { flex:1; min-height:0; max-height:none; grid-template-rows:minmax(0,1fr) auto }
-  body[data-phase=working][data-step="3"] .task-footer .ledger { min-height:0; overflow:auto }
-}
-@media(min-width:1440px) {
-  :root { --hud-height:118px }
-  body { font-size:18px }
-  h1 { font-size:20px }
-  .hud-actions button,.hud-status,.world-title,.world-title button,.world-hint,
-  .panel-header>strong,.chapter,.voice,.voice span,.choices strong,.choices span,
-  .fine,.fund-note,.equation,.flow,.explain,label,select,.home-picker button,
-  .ledger p,.check,.ledger-tabs button,#house-detail small,dl,#funds div,summary,
-  .term-note p,.reflection,.opening,.history p,.dock button,.about-scroll,.explain-button,.settlement-note,.brand-subtitle { font-size:18px }
-  .intro { font-size:20px }
-}
-@media(max-width:360px) {
-  .brand svg { display:none }
-  .meter-task-title { display:none }
-  body[data-phase=working][data-step="1"] .work-panel { top:0; height:100% }
-  body[data-view=work][data-phase=working][data-step="1"] .world { visibility:hidden }
-}
-@media(max-width:760px) and (max-height:650px) { body[data-view=work] .world { visibility:hidden } }
-@media(prefers-color-scheme:dark) {
-  :root { --bg:#24372f; --paper:#24382e; --ink:#f4f0e4; --muted:#c4d0c3; --green:#c9e3ba; --on-green:#203427; --clay:#efbc9f; --pale:#4a3c2b; --sage:#344f3d; --line:#6d836d; --edge:#7b9474 }
-}
-@media(prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+<title>우리 아파트 관리소장 — 한 번 더 방문</title>
+<style>:root{--bg:#f5f2e9;--paper:#fffdf7;--ink:#253c34;--muted:#59655b;--forest:#294e40;--clay:#a64f35;--line:#c5cabe;--sage:#e1e9dc;--focus:#a64f35;color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--ink)}body{margin:0;min-height:100dvh;height:100dvh;display:grid;grid-template-rows:auto minmax(50dvh,1fr) auto;font-size:17px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+button,a{font:inherit}button{min-height:44px;padding:8px 14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:650;touch-action:manipulation}button:hover{background:var(--sage)}button:active{transform:translateY(1px)}button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button:disabled{cursor:default;opacity:.65}.primary{background:var(--forest);color:var(--paper);border-color:var(--forest)}.primary:hover{background:var(--ink)}
+[hidden]{display:none!important}header{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line);z-index:2}.title-row,.month-row,.money,.response-heading,.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.title-row{margin-bottom:6px}h1{font-size:20px;line-height:1.3;margin:0;letter-spacing:-.025em}h2{font-size:22px;line-height:1.35;margin:0}h3{font-size:20px;margin:24px 0 8px}.tools{display:flex;gap:8px}.tools button{font-size:15px;padding:6px 12px}.month-row{font-size:15px}.money{justify-content:flex-start;gap:24px;font-size:15px;font-variant-numeric:tabular-nums;margin-top:6px}.money span{display:flex;gap:8px}.money b{font-weight:700}#visits{white-space:nowrap}
+#world{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(to bottom,#acd8de 0 85%,#9caa80 85% 95%,#c9bda4 95%)}#scene{position:relative;height:100%;aspect-ratio:4/5;max-width:100%;isolation:isolate}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}#targets,#marks{position:absolute;inset:0}.target{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:130px;min-height:52px;display:grid;place-content:center;padding:5px 8px;background:var(--paper);font-size:15px;line-height:1.3;box-shadow:0 3px 0 #665a53}.target:hover{transform:translate(-50%,-50%);background:var(--sage)}.target:active{transform:translate(-50%,calc(-50% + 2px))}.target strong{font-size:16px}.target small{display:block;font-size:13px;font-weight:500;margin-top:2px}.target[data-type=settle]{background:var(--forest);color:var(--paper)}.target[data-type=settle]:hover{background:var(--ink)}.target[data-type=promise]{color:var(--clay)}.target.secondary{width:112px;min-height:44px}.world-mark{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font-weight:700;font-size:15px;background:#fffdf7;color:#253c34;padding:3px 8px;border-radius:4px;pointer-events:none}.world-mark.changed{animation:answer .7s ease-out}#ceremony{position:absolute;inset:30% 5% auto;background:var(--paper);border:2px solid var(--line);padding:24px;text-align:center;font-size:25px;font-weight:750;box-shadow:0 6px 0 #665a53}.won canvas{filter:saturate(1.15)}.lost canvas{filter:saturate(.45)}.paused canvas{filter:saturate(.5)}
+.response{padding:14px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--line);z-index:2}.response p{max-width:75ch;margin:8px 0 0}.response-heading{align-items:baseline}#availability{font-size:14px;color:var(--muted)}#global-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}#global-actions:empty{display:none}#warning{color:var(--clay);font-weight:650;font-size:15px}#warning::before{content:"注意";display:none}
+dialog{width:min(720px,calc(100% - 24px));max-height:90dvh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#253c3477}.dialog-head{position:sticky;top:0;padding:16px;background:var(--paper);border-bottom:1px solid var(--line);z-index:1}#ledger-body{padding:0 20px 24px}dl{margin:16px 0}dl>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0}dt,dd{margin:0}dd{font-variant-numeric:tabular-nums;text-align:right}details{margin:16px 0}summary{cursor:pointer;padding:10px 0;font-weight:650}a{color:var(--forest);text-underline-offset:4px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}::selection{background:var(--forest);color:var(--paper)}
+@keyframes answer{0%{transform:translate(-50%,-50%) scale(.85)}45%{transform:translate(-50%,-50%) scale(1.08)}100%{transform:translate(-50%,-50%) scale(1)}}
+@media(min-width:800px){header{padding-inline:32px}.response{padding-inline:32px}.title-row{margin-bottom:0}.month-row{position:absolute;left:40%;top:22px}.money{margin-top:8px}.target{width:150px;font-size:16px}.target strong{font-size:17px}.target small{font-size:14px}.response p{max-width:70ch}}
+@media(max-width:420px){h1{font-size:18px}.tools button{font-size:14px;padding-inline:10px}.money{gap:12px;font-size:13px}.money span{gap:5px}.target{width:112px;font-size:14px}.target strong{font-size:14px}.target small{font-size:12px}.response{padding-top:10px;padding-bottom:10px}.response h2{font-size:19px}.response p{font-size:15px}.response-heading{display:block}#availability{display:block;margin-top:3px}#warning{font-size:14px}}
+.target[data-type=promise],.target[data-type=issue]{width:min(180px,48vw)}
+@media(prefers-color-scheme:dark){:root{--bg:#1c2924;--paper:#25382f;--ink:#f6f0e4;--muted:#c7d0c5;--forest:#cae1c8;--clay:#eeb89c;--line:#6c8073;--sage:#344d3e;--focus:#eeb89c}.primary:hover,.target[data-type=settle]:hover{background:#e4efdb}.target{box-shadow:0 3px 0 #18221d}#ceremony{box-shadow:0 6px 0 #18221d}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="hud" data-ga-hud>
-  <div class="brand">
-    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 26h20M5 26V8h14v18M3 8V5h18v3M8 11h2v3H8m6-3h2v3h-2M8 17h2v3H8m6-3h2v3h-2M10 26v-3h4v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-    <div><h1 data-ga-copy="title">우리 아파트 관리소장</h1><p class="brand-subtitle" data-ga-copy="subtitle">관리비와 입금을 맞춰요.</p></div>
-  </div>
-  <div class="hud-actions"><button id="info" aria-label="도움말과 사실 근거">?</button><button id="pause" hidden>쉬기</button></div>
-  <div class="hud-status"><strong id="progress"></strong><progress id="progress-bar" max="15" value="0" aria-label="세 달 운영 진행"></progress></div>
+<header data-ga-hud>
+  <div class="title-row"><h1>우리 아파트 관리소장</h1><div class="tools"><button id="book">장부</button><button id="pause" hidden data-ga-ui="pause">쉬기</button></div></div>
+  <div class="month-row"><strong id="calendar">12월, 마지막 업무</strong><span id="visits">방문 네 번</span></div>
+  <div id="money" class="money" hidden><span>통장 <b id="cash"></b></span><span>남겨 둘 돈 <b id="reserved"></b></span></div>
 </header>
-<p id="boot-notice" class="boot-notice">이 문구가 계속 보이고 게임 버튼이 나타나지 않으면, 현재 앱이 HTML을 미리보기만 하거나 JavaScript 실행을 막고 있는 상태일 수 있어요. 실행 가능한 브라우저로 열어 주세요.</p>
-<main class="playfield">
-  <section class="world" aria-label="느티나무 아파트">
-      <div class="world-title"><span id="map-season">7월 · 같은 면적의 열 집</span><button id="map-selection" data-panel="ledger">302호 고지서</button></div>
-      <div class="map-frame">
-        <div class="map-stage" data-ga-world-surface data-ga-world data-ga-art-stage>
-          <canvas id="apartment-world" width="320" height="400" role="img" aria-label="다섯 층에 두 집씩 사는 도트 아파트. 집은 아래 버튼으로 선택할 수 있어요."></canvas>
-          <div class="room-hotspots" id="building"></div>
-        </div>
-      </div>
-      <p class="world-hint">집을 눌러 살펴보고, ‘할 일’에서 관리해 보세요.</p>
-  </section>
-  <section id="work-panel" class="work-panel" aria-labelledby="work-label">
-    <header class="panel-header"><strong id="work-label" role="status" aria-live="polite" aria-atomic="true">느티나무 관리실</strong><button data-panel="world" aria-label="업무창 접고 아파트 보기">×</button></header>
-    <div id="desk" class="panel-scroll"></div>
-    <div id="task-footer" class="task-footer"></div>
-  </section>
-  <aside id="ledger-panel" class="ledger-panel" aria-labelledby="ledger-label" hidden>
-    <header class="panel-header"><strong id="ledger-label" tabindex="-1">관리실 장부</strong><button data-panel="work" aria-label="장부 닫고 하던 일로">×</button></header>
-    <div class="ledger-tabs" aria-label="장부 종류"><button data-ledger="house" aria-pressed="true">선택한 집</button><button data-ledger="funds" aria-pressed="false">단지 통장</button><button data-ledger="history" aria-pressed="false">월별 기록</button></div>
-    <div class="panel-scroll">
-      <div id="house-pane" data-book="house"><label for="ledger-home">고지서를 볼 집</label><select id="ledger-home"></select><div id="house-detail"></div></div>
-      <div data-book="funds" hidden><div id="funds"></div><p class="fund-note">예금은 실제 돈, 충당부채는 장부상 지급 의무예요. 미수금은 아직 못 받은 돈이에요.</p></div>
-      <div id="month-history" data-book="history" hidden></div>
-    </div>
-  </aside>
+<main id="world" data-ga-world data-ga-world-surface data-ga-art-stage aria-label="느티나무 아파트">
+  <div id="scene">
+    <canvas id="apartment" width="320" height="400" role="img" aria-label="열 집과 주민들이 있는 느티나무 아파트"></canvas>
+    <div id="marks" aria-hidden="true"></div>
+    <div id="targets"></div>
+    <div id="ceremony" hidden></div>
+  </div>
 </main>
-<nav class="dock" aria-label="게임 화면" data-ga-hud>
-  <button data-panel="world" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h14v17M3 21h18M8 8h2m4 0h2M8 12h2m4 0h2M10 21v-5h4v5"/></svg><span>아파트</span></button>
-  <button data-panel="work" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v5H8zM8 12h8M8 16h5"/></svg><span id="work-tab-label">시작</span></button>
-  <button data-panel="ledger" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v17H4zM11 4h9v17h-9M14 9h3m-3 4h3"/></svg><span>장부</span></button>
-</nav>
-<dialog id="about-dialog" aria-labelledby="about-title"><header class="panel-header"><h2 id="about-title">도움말과 사실 근거</h2><button id="close-info" aria-label="설명 닫기">×</button></header><div id="context-explanation" class="about-scroll" hidden></div><div id="general-help" class="about-scroll">
-  <p>집을 누르면 그 집의 고지서를 볼 수 있어요. ‘할 일’은 현재 업무로 돌아가기, ‘장부’는 고지서·통장·월별 기록 보기예요. 선택한 계획은 큰 완료 버튼에서 확정돼요.</p>
-  <p><strong>이 아파트와 모든 금액은 학습용 예시예요.</strong> 의무관리 공동주택의 회계 흐름을 같은 공급면적의 10세대로 축소했어요. 실제 10세대 건물에 모든 규정이 그대로 적용된다는 뜻은 아니에요.</p>
-  <details><summary>급여·퇴직·전표 업무의 근거와 약속</summary>
-    <p>A 월급날 → B 퇴직자 처리 → C 전표부터 수납 순으로 연습해요. 같은 단지의 별도 예시 장부이며 원래 세 달 운영의 금액과 합산하지 않아요. 교재 전체 목차나 실제 XP-ERP 화면을 재현한 것은 아니에요.</p>
-    <p>적용 기준 확인일은 2026년 12월 9일이에요. 급여는 2026년 12월 가상 자료, 연말정산은 2026년 귀속과 2027년 2월분 급여 지급을 구별해요. 보험·지방세 최종 공제는 가상 확정 자료에서 읽어요. 모든 보험에 같은 절사 공식을 적용하거나 산재·연체 요율을 추정하지 않아요.</p>
-    <ul class="sources">
-      <li>근로기준법 제2·55·56·60조: 평균임금, 주휴, 가산수당, 유급 연차.</li>
-      <li>국민연금공단과 보건복지부 2026 안내: 기준소득월액과 각 부담.</li>
-      <li>건강보험공단 2026 보험료율 안내: 건강·장기요양의 서로 다른 기준.</li>
-      <li>고용산재보험료징수법 및 노동부 안내: 고용·산재 부담자 구분.</li>
-      <li>소득세법 제134·137·146조와 국세청 간이세액표: 월급 원천징수, 연말정산, 퇴직소득 과세이연.</li>
-      <li>근로자퇴직급여 보장법 제4·8·9조: 자격·퇴직금·지급 절차.</li>
-      <li>공동주택 회계처리기준 제12·13·16·29·41·43·46조 및 별지1·2: 전표·월마감·공식 계정과목.</li>
-    </ul>
-    <p><a href="https://edi.nhis.or.kr/portal/images/popup/20251204_pop01longdesc.html" target="_blank" rel="noopener noreferrer">건강보험공단 2026 공지</a> · <a href="https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0097M0.do" target="_blank" rel="noopener noreferrer">국민연금공단 안내</a> · <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7862&amp;mi=6583" target="_blank" rel="noopener noreferrer">국세청 간이세액표 설명</a>. 링크를 열 때만 인터넷이 필요해요.</p>
-  </details>
-  <details><summary>모형의 약속과 사실 근거</summary>
-    <p>전기는 kWh당 200원, 수도는 ㎥당 1,000원으로 단순화했어요. 실제 요금의 누진제·세금·할인·기본요금은 생략했어요. 장기수선충당금은 승인된 가상 계획 중 고르고, 퇴직급여는 지급 자격을 갖춘 직원에게 확정된 금액을 지급해요. 게임의 월 10만원은 법정 정률이 아니에요.</p>
-    <ul class="sources">
-      <li>공동주택관리법 제30조: 장기수선충당금의 소유자 부담과 용도.</li>
-      <li>시행령 제23조·별표 2: 관리비·사용료 등의 구분과 일반관리비의 인건비.</li>
-      <li>시행령 제31조 제8·9항: 소유자의 반환, 관리주체의 납부확인서.</li>
-      <li>시행규칙 제7조·별표 1: 장기수선계획의 수립과 조정.</li>
-      <li>공동주택 회계처리기준 제4조·제41조: 발생주의와 월별 재무제표.</li>
-      <li>경기도 「바른 공동주택 관리 매뉴얼」 1권 105쪽: 퇴직급여충당부채의 월별 반영. 예전 법령 번호는 현행 근거로 사용하지 않았어요.</li>
-    </ul>
-    <p>근거 확인: 2026-12-08. <a href="https://www.law.go.kr/법령/공동주택관리법" target="_blank" rel="noopener noreferrer">국가법령정보센터</a> · <a href="https://www.easylaw.go.kr" target="_blank" rel="noopener noreferrer">찾기 쉬운 생활법령</a>. 근거 사이트를 열 때만 인터넷이 필요해요.</p>
-    <p>Game-Anything의 room-management 원형과 실제 GAKernel 실행기로 만들었어요. 회원가입·서버 없이 이 파일 하나로 작동해요. 창을 닫으면 진행 내용은 저장되지 않아요.</p>
-  </details>
-</div></dialog>
+<section class="response" aria-labelledby="situation">
+  <div class="response-heading"><h2 id="situation">이번 달 약속을 지켜요.</h2><span id="availability"></span></div>
+  <p id="feedback" role="status" aria-live="polite" aria-atomic="true" data-ga-goal>월급과 약속한 일을 마치고 이번 달을 넘겨요. 먼저 청소를 마친 순옥 씨를 찾아가세요.</p>
+  <p id="warning" data-ga-warning hidden></p>
+  <div id="global-actions"><button class="primary" id="start" data-ga-ui="start">관리실 문 열기</button></div>
+</section>
+<dialog id="ledger" aria-labelledby="ledger-title">
+  <div class="dialog-head"><h2 id="ledger-title">같은 아파트의 장부</h2><button id="close-book" aria-label="장부 닫기">닫기</button></div>
+  <div id="ledger-body"></div>
+</dialog>
 <script>/* Game-Anything, MIT license:
 MIT License
 
@@ -662,488 +399,6 @@ SOFTWARE.
 })();
 </script>
 <script>(() => {
-  // src/game-core.js
-  var HOMES = ["101", "102", "201", "202", "301", "302", "401", "402", "501", "502"];
-  var MONEY = new Intl.NumberFormat("ko-KR");
-  var won = (value) => MONEY.format(value) + "원";
-  var sum = (values) => values.reduce((total, value) => total + value, 0);
-  function initialState(scenario = "summer") {
-    return {
-      scenario,
-      phase: "working",
-      month: 0,
-      step: 0,
-      selected: 5,
-      cleaning: 120000,
-      reserve: 20000,
-      late: false,
-      collectOld: true,
-      power: [180, 200, 220, 190, 210, scenario === "summer" ? 480 : 260, 200, 230, 180, 210],
-      water: [8, 9, 11, 8, 10, 12, 9, 10, 8, 10],
-      longFund: 1200000,
-      retirementCash: 1200000,
-      retirementLiability: 1200000,
-      operatingCash: 1e6,
-      receivable: 0,
-      issued: null,
-      history: [],
-      feedback: "",
-      feedbackTerm: "",
-      ownerRefund: 0,
-      paused: false,
-      course: null
-    };
-  }
-  function calculate(state) {
-    const commonTotal = 480000 + state.cleaning;
-    const common = commonTotal / HOMES.length;
-    const bills = HOMES.map((home, index) => {
-      const power = state.power[index] * 200;
-      const water = state.water[index] * 1000;
-      const utility = power + water + 5000;
-      return { home, common, power, water, sharedPower: 5000, utility, reserve: state.reserve, total: common + utility + state.reserve };
-    });
-    return { bills, commonTotal, utilityTotal: sum(bills.map((bill) => bill.utility)), total: sum(bills.map((bill) => bill.total)) };
-  }
-  function issue(state) {
-    if (state.phase !== "working" || state.step !== 3 || state.issued)
-      return state;
-    return {
-      ...state,
-      issued: calculate(state),
-      retirementLiability: state.retirementLiability + 1e5,
-      phase: "feedback",
-      feedbackTerm: "부과",
-      feedback: "열 집에 이번 달 고지서를 보냈어요. 받을 금액이 확정됐지만, 아직 입금된 것은 아니에요. 직원의 이번 달 퇴직급여 비용 10만원도 반영했어요."
-    };
-  }
-  function closeMonth(state) {
-    if (state.phase !== "working" || state.step !== 4 || !state.issued)
-      return state;
-    const bill = state.issued;
-    const newReceivable = state.late ? bill.bills[1].utility : 0;
-    const priorReceived = state.collectOld ? state.receivable : 0;
-    const received = bill.total - newReceivable;
-    const severance = state.month === 2 ? 1500000 : 0;
-    const record = {
-      month: state.month + 1,
-      assessed: bill.total,
-      received,
-      priorReceived,
-      unpaid: newReceivable,
-      reserve: state.reserve * 10,
-      provision: 1e5,
-      common: bill.commonTotal,
-      utilities: bill.utilityTotal,
-      bills: bill.bills,
-      severance,
-      cleaning: state.cleaning
-    };
-    return {
-      ...state,
-      phase: "feedback",
-      history: [...state.history, record],
-      longFund: state.longFund + record.reserve,
-      retirementCash: state.retirementCash + record.provision - severance,
-      retirementLiability: state.retirementLiability - severance,
-      operatingCash: state.operatingCash + priorReceived - newReceivable,
-      receivable: state.receivable - priorReceived + newReceivable,
-      feedbackTerm: "수납 · 월말결산",
-      feedback: `이번 달 부과 ${won(record.assessed)}, 당월분 수납 ${won(received)}.${priorReceived ? ` 지난 미납금 ${won(priorReceived)}도 받았어요.` : ""} ${newReceivable ? `102호 사용료 ${won(newReceivable)}은 미수금으로 남아요. 장부에서 지우지 않아요.` : "이번 달 고지한 금액을 모두 받았어요."}${severance ? " 준비한 퇴직급여 예금 150만원을 지급했고, 해당 직원의 충당부채도 0원이 됐어요." : ""}`
-    };
-  }
-  function advance(state) {
-    if (state.phase !== "feedback")
-      return state;
-    if (state.step < 4)
-      return { ...state, phase: "working", step: state.step + 1, feedback: "" };
-    if (state.month === 2)
-      return { ...state, phase: "ended", feedback: "" };
-    return {
-      ...state,
-      month: state.month + 1,
-      step: 0,
-      phase: "working",
-      issued: null,
-      late: false,
-      collectOld: true,
-      feedback: "",
-      power: state.power.map((value, index) => Math.min(700, Math.max(0, value + (state.month === 0 ? index === 5 ? -80 : 20 : -20))))
-    };
-  }
-
-  // src/game-scenes.js
-  var STEPS = ["공용 관리", "우리 집 사용량", "관리실의 부탁", "고지서 보내기", "입금과 마감"];
-  function ending(state) {
-    const assessed = sum(state.history.map((month) => month.assessed));
-    const received = sum(state.history.map((month) => month.received + month.priorReceived));
-    return `<div class="ending"><h2>세 달 운영을 마쳤어요.</h2></div>
-  <div class="ledger"><p><span>세 달 동안 부과</span><strong>${won(assessed)}</strong></p><p><span>실제로 수납</span><strong>${won(received)}</strong></p><p><span>아직 못 받은 돈</span><strong>${won(state.receivable)}</strong></p></div>
-  <p>${state.receivable ? `${won(state.receivable)}은 다음에 받을 사용료예요.` : "세 달간 부과한 돈을 전부 받았어요."}</p>
-  <template data-term="세 달의 기록 읽기">
-  <p>부과액에서 수납액을 빼면 아직 못 받은 금액이 나와요. 부과와 수납을 따로 기록했기 때문에 확인할 수 있어요.</p>
-  <ul class="reflection"><li>주요 수리를 위해 <strong>${won(state.longFund)}</strong>을 따로 모았어요. 세입자 반환금은 여기서 빼지 않았어요.</li><li>202호 집주인에게 <strong>${won(state.ownerRefund)}</strong> 반환을 안내했어요. 실제 반환 완료를 뜻하는 기록은 아니에요.</li><li>직원의 퇴직급여 <strong>1,500,000원</strong>을 지급했어요. 월별 준비 덕분에 마지막 달에 비용을 또 걷지 않았어요.</li></ul>
-  <p>월별 내역은 아래 ‘장부’에서 볼 수 있어요. 다음에는 청소 횟수나 사용량, 납부 시점을 바꿔 보세요.</p><button data-action="restart" data-ga-ui="reset">처음 조건으로 다시</button></template>
-  <button data-action="replay" class="primary">다른 사용량으로 다시</button>`;
-  }
-  var button = (action, text, primary = false) => `<button data-action="${action}" class="${primary ? "primary" : ""}">${text}</button>`;
-  var explain = (term, text) => `<template data-term="${term}"><p>${text}</p></template>`;
-  function scene(state) {
-    const calc = calculate(state);
-    const current = calc.bills[state.selected];
-    switch (state.step) {
-      case 0:
-        return `
-      <h2 data-ga-goal>청소 횟수와 비용을 비교해요.</h2>
-      <div class="choices">
-        <button data-cleaning="120000" aria-pressed="${state.cleaning === 120000}"><strong>주 2회 청소</strong><span>단지 월 120,000원 · 기본 돌봄</span></button>
-        <button data-cleaning="180000" aria-pressed="${state.cleaning === 180000}"><strong>주 3회 청소</strong><span>단지 월 180,000원 · 현관을 더 자주</span></button>
-      </div>
-      <div class="equation"><span>열 집 공용 관리비</span><b>${won(calc.commonTotal)}</b><span>한 집 몫</span><b>${won(current.common)}</b></div>
-      ${explain("균등부과원칙 · 공용부분", "함께 쓰는 곳의 비용을 정해진 기준과 기간에 맞춰 나눠요. 이 모형은 모든 집의 공급면적이 같아요. 모든 아파트가 무조건 세대 수로 똑같이 나누는 것은 아니에요.<br>직접 고용 인건비 30만원 + 퇴직급여 비용 10만원 + 승강기 5만원 + 수선유지 3만원 + 선택한 청소비를 합쳤어요.")}
-      ${button("confirm-common", "이 돌봄으로 한 달 운영하기", true)}`;
-      case 1: {
-        return `
-        <h2 class="meter-task-title">쓴 만큼 나눠 봐요.</h2>
-        <div id="home-picker" class="home-picker" aria-label="검침할 집">${HOMES.map((home, index) => `<button data-home="${index}" data-ga-action="home:${index}" aria-pressed="${index === state.selected}">${home}호</button>`).join("")}</div>
-        <div class="meter"><label for="power">전기 사용량 <b id="power-value">${state.power[state.selected]} kWh</b></label><div class="slider"><button data-adjust="power:-20" aria-label="전기 20킬로와트시 줄이기">−</button><input id="power" type="range" min="0" max="700" step="10" value="${state.power[state.selected]}"><button data-adjust="power:20" aria-label="전기 20킬로와트시 늘리기">+</button></div></div>
-        <div class="meter"><label for="water">수도 사용량 <b id="water-value">${state.water[state.selected]}㎥</b></label><div class="slider"><button data-adjust="water:-1" aria-label="수도 1세제곱미터 줄이기">−</button><input id="water" type="range" min="0" max="30" step="1" value="${state.water[state.selected]}"><button data-adjust="water:1" aria-label="수도 1세제곱미터 늘리기">+</button></div></div>
-        <template id="usage-result" data-term="수익자부담원칙"></template>
-        ${button("confirm-usage", "이 사용량으로 검침 마치기", true)}`;
-      }
-      case 2: {
-        switch (state.month) {
-          case 0:
-            return `
-          <h2>큰 수리를 나눠 준비해요.</h2>
-          <p>승강기 부품 교체를 위한 승인된 가상 계획을 비교해 보세요.</p>
-          <div class="choices"><button data-reserve="20000" aria-pressed="${state.reserve === 20000}"><strong>기본 계획</strong><span>집마다 월 20,000원 · 3개월 뒤 180만원</span></button><button data-reserve="30000" aria-pressed="${state.reserve === 30000}"><strong>수선 범위가 넓은 계획</strong><span>집마다 월 30,000원 · 3개월 뒤 210만원</span></button></div>
-          ${explain("장기수선충당금 · 적립", `지금 단지에 모인 돈 120만원에 매달 ${won(state.reserve * 10)}을 더해요. 이 돈은 소유자가 부담하고, 계획된 주요 시설 수리에 써요.</p><p>현실에서는 관리소장이 마음대로 금액을 정하지 않아요. 관리규약·장기수선계획과 정해진 절차를 따릅니다. 여기서는 승인된 가상 계획을 선택해요. 작은 일상 수선의 수선유지비와도 달라요.`)}
-          ${button("confirm-reserve", "이 계획으로 세 달 준비하기", true)}`;
-          case 1:
-            return `
-          <p class="voice">“이사 가는데, 대신 낸 돈은 누가 돌려주나요?” <span>— 202호 세입자</span></p>
-          <h2>집주인에게 정산을 안내해요.</h2>
-          <p>202호가 대신 낸 장기수선충당금은 <strong>${won(240000 + state.reserve)}</strong>이에요.</p>
-          <div class="flow"><strong>집주인</strong><span aria-hidden="true">→</span><strong>세입자</strong></div>
-          ${explain("소유자 부담 · 납부확인서", `관리실은 납부확인서를 발급해요. 반환 의무는 소유자에게 있어요. 202호 본인 거주기간의 이전 24만원과 지난달 ${won(state.reserve)}을 합친 금액이에요.</p><details id="refund-comparison"><summary>단지 적립금에서 빼면?</summary><p>실제 수선 예금은 ${won(state.longFund)}이에요. 여기서 잘못 돌려주면 ${won(state.longFund - 240000 - state.reserve)}으로 줄어들겠죠. 이 비교로 실제 잔액은 바뀌지 않아요.</p></details><p>집주인과 세입자 사이의 정산이므로 단지 수선 예금에서는 빼지 않아요.`)}
-          ${button("confirm-refund", "납부확인서를 발급하고 정산 안내하기", true)}`;
-          case 2:
-            return `
-          <p class="voice">“직원의 퇴직급여 150만원을 지급할 때예요.”</p>
-          <h2>미리 준비한 돈을 써요.</h2>
-          <div class="flow"><span>기존 120만원</span><span>+ 월 10만원 × 3</span><strong>= 150만원</strong></div>
-          ${explain("퇴직급여충당금 · 월별계상", '장부에 미리 잡아 둔 의무는 퇴직급여충당부채, 실제 준비한 돈은 예금이에요. 이 모형에서는 둘 다 준비해요.</p><p>지급 자격을 갖춘 직접 고용 직원의 금액이 150만원으로 확정된 상황이에요. 실제 계산식과 적립액은 다를 수 있어요.</p><details id="severance-comparison"><summary>150만원을 이번 달에 또 걷으면?</summary><p>이미 월별로 부담한 비용을 다시 걷으면 이중 부담이에요. 집마다 15만원이 불필요하게 늘겠죠. 실제 고지서에는 더하지 않았어요.</p></details><p>매달 10만원씩 준비해 마지막 달에 비용을 몰지 않았어요.')}
-          ${button("confirm-severance", "준비한 돈으로 월말 지급 예약하기", true)}`;
-          default:
-            throw new RangeError("Unknown month");
-        }
-      }
-      case 3:
-        return `
-      <h2>이대로 고지할까요?</h2>
-      <p>열 집에 알릴 금액이에요. 아직 입금된 돈은 아니에요.</p>
-      <div class="ledger" tabindex="0" role="region" aria-label="열 집 부과 내역"><p><span>함께 관리하는 비용</span><strong>${won(calc.commonTotal)}</strong></p><p><span>전기·수도 사용료 등</span><strong>${won(calc.utilityTotal)}</strong></p><p><span>장기수선충당금</span><strong>${won(state.reserve * 10)}</strong></p><p class="total"><span>열 집에 부과할 금액</span><strong>${won(calc.total)}</strong></p></div>
-      ${explain("관리비 · 사용료 · 부과", "고지서 한 장에 같이 보여도 성격은 달라요. 청소·직원 비용은 관리비, 전기·수도는 사용료 등이에요. 장기수선충당금은 따로 구분해요. 부과는 받을 돈을 정해 알리는 일, 수납은 실제로 받는 일이에요.")}
-      ${button("issue", "열 집에 고지서 보내기", true)}`;
-      case 4:
-        return `
-      <h2>받은 돈을 기록해요.</h2>
-      <p>102호 사용료 ${won(state.issued.bills[1].utility)}의 입금 시점을 골라요.</p>
-      <div class="choices"><button data-late="false" aria-pressed="${!state.late}"><strong>이번 달 모두 입금</strong><span>당월 미납금 없이 마감</span></button><button data-late="true" aria-pressed="${state.late}"><strong>사용료는 다음에 입금</strong><span>미수금으로 남기고 마감</span></button></div>
-      ${state.receivable ? `<label class="check"><input id="collect-old" type="checkbox" ${state.collectOld ? "checked" : ""}>지난 미납금 ${won(state.receivable)}도 오늘 받기</label>` : ""}
-      ${explain("수납 · 미수금 · 월말결산", "이 모형에서는 102호의 관리비와 장기수선충당금은 이미 입금을 확인한 상황이에요. 남은 사용료의 입금 시점만 고르고, 확인한 내용을 한 번에 기록해요.</p><p>미납이 있어도 비용이 사라지지는 않아요. 아직 못 받은 돈을 남기고, 나중에 받으면 미수금을 줄여요. 체험에서는 부과와 수납을 같은 달에 이어 보여 주지만 실제 일정은 단지마다 달라요.")}
-      ${state.month === 2 ? '<p class="settlement-note">예약한 퇴직급여 150만원도 함께 지급해요.</p>' : ""}
-      ${button("close", "입금 기록하고 이달 마감하기", true)}`;
-      default:
-        throw new RangeError("Unknown step");
-    }
-  }
-
-  // src/retirement.js
-  var DAY = 86400000;
-  var RETIREMENT_SAMPLE = Object.freeze({
-    hireDate: "2024-12-01",
-    retirementDate: "2026-12-01",
-    weeklyHours: 40,
-    age: 42,
-    ordinaryDaily: 1e5,
-    periodWages: Object.freeze([3000000, 3000000, 3000000])
-  });
-  function object(value, name) {
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new TypeError(`${name} must be an object`);
-    }
-  }
-  function amount(value, name) {
-    if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
-      throw new RangeError(`${name} must be a finite nonnegative safe amount`);
-    }
-  }
-  function date(value, name) {
-    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      throw new TypeError(`${name} must be YYYY-MM-DD`);
-    }
-    const result = new Date(`${value}T00:00:00Z`);
-    if (!Number.isFinite(result.getTime()) || result.toISOString().slice(0, 10) !== value || value < "2023-01-01" || value > "2026-12-01") {
-      throw new RangeError(`${name} is outside the documented scenario dates`);
-    }
-    return result;
-  }
-  function retirementQuote(record) {
-    object(record, "record");
-    const start = date(record.hireDate, "hireDate");
-    const end = date(record.retirementDate, "retirementDate");
-    if (end <= start || end.getUTCDate() !== 1 || record.hireDate.slice(5) === "02-29") {
-      throw new RangeError("Use an ordered service period, first-of-month retirement, and no leap-day hire");
-    }
-    amount(record.weeklyHours, "weeklyHours");
-    amount(record.ordinaryDaily, "ordinaryDaily");
-    amount(record.age, "age");
-    if (record.weeklyHours > 168 || record.ordinaryDaily === 0 || !Number.isInteger(record.age) || record.age > 120) {
-      throw new RangeError("Confirm constant scheduled hours, positive ordinary daily wage, and whole-year age");
-    }
-    if (!Array.isArray(record.periodWages) || record.periodWages.length !== 3) {
-      throw new TypeError("periodWages must contain the three calendar month totals");
-    }
-    let wages = 0;
-    for (const wage of record.periodWages) {
-      amount(wage, "included wage");
-      wages += wage;
-    }
-    amount(wages, "total wages");
-    const averageStart = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - 3, 1));
-    if (start > averageStart)
-      throw new RangeError("The full three-month wage window must be within service");
-    const anniversary = Date.UTC(start.getUTCFullYear() + 1, start.getUTCMonth(), start.getUTCDate());
-    const serviceDays = (end - start) / DAY;
-    const averageDays = (end - averageStart) / DAY;
-    const averageDaily = wages / averageDays;
-    const appliedDaily = Math.max(averageDaily, record.ordinaryDaily);
-    const reason = end.getTime() < anniversary ? "under-one-year" : record.weeklyHours < 15 ? "under-15-hours" : "eligible";
-    const eligible = reason === "eligible";
-    const gross = eligible ? appliedDaily * 30 * serviceDays / 365 : 0;
-    amount(gross, "gross");
-    const irpReason = !eligible ? "ineligible" : record.age >= 55 ? "age-55" : gross <= 3000000 ? "at-most-3000000" : "required";
-    const input = {
-      hireDate: record.hireDate,
-      retirementDate: record.retirementDate,
-      weeklyHours: record.weeklyHours,
-      age: record.age,
-      ordinaryDaily: record.ordinaryDaily,
-      periodWages: [...record.periodWages]
-    };
-    return {
-      record: input,
-      eligible,
-      reason,
-      serviceDays,
-      averageDays,
-      averageDaily,
-      appliedDaily,
-      gross,
-      requiresIRP: irpReason === "required",
-      irpReason
-    };
-  }
-  function settleRetirement(ledger, quote) {
-    object(ledger, "ledger");
-    object(quote, "quote");
-    const verified = retirementQuote(quote.record);
-    for (const key of Object.keys(verified)) {
-      if (key !== "record" && quote[key] !== verified[key])
-        throw new TypeError(`Invalid quote.${key}`);
-    }
-    for (const key of ["cash", "liability", "expense", "paid"]) {
-      amount(ledger[key], `ledger.${key}`);
-      if (!Number.isSafeInteger(ledger[key]))
-        throw new RangeError("Settlement requires whole won");
-    }
-    if (ledger.paid !== 0 && (ledger.paid !== quote.gross || ledger.liability !== 0)) {
-      throw new RangeError("Only an unpaid or fully paid single-event ledger is supported");
-    }
-    if (!quote.eligible) {
-      if (ledger.liability !== 0)
-        throw new RangeError("Ineligible employee provision needs separate review");
-      return { ...ledger };
-    }
-    if (!Number.isSafeInteger(quote.gross))
-      throw new RangeError("Fractional-won quotes require a confirmed rounding policy");
-    if (ledger.paid === quote.gross)
-      return { ...ledger };
-    if (ledger.liability > quote.gross)
-      throw new RangeError("Excess provision needs separate review");
-    const shortfall = quote.gross - ledger.liability;
-    const expense = ledger.expense + shortfall;
-    if (!Number.isSafeInteger(expense))
-      throw new RangeError("Expense exceeds safe whole won");
-    const accrued = { ...ledger, liability: quote.gross, expense };
-    if (ledger.cash < quote.gross)
-      return accrued;
-    return { ...accrued, cash: ledger.cash - quote.gross, liability: 0, paid: quote.gross };
-  }
-
-  // src/course-terms.js
-  var COURSE_TERMS = {
-    base: ["기본급", "근로계약에서 정한 기본 임금이에요.", "근로계약서와 급여명세서에서 확인해요."],
-    ordinary: ["통상임금", "정해진 근로의 대가로 정기적·일률적으로 주기로 한 임금이에요.", "연장·야간·휴일 가산수당의 기준을 확인할 때 써요."],
-    overtime: ["연장·야간·휴일근로수당", "정해진 조건의 추가 근로에 붙는 임금과 가산액이에요.", "근태대장의 시간과 급여명세서 제수당을 연결해요."],
-    attendance: ["근태 · 연차유급휴가", "출근·결근·휴가 기록이며, 법정 연차는 임금을 받으며 쉬는 휴가예요.", "급여 마감 전에 근태대장과 휴가 승인서를 맞춰요."],
-    pension: ["국민연금", "노후 등에 대비하는 사회보험이에요.", "결정된 기준소득월액과 직원·사업주 부담액을 보험 고지서에서 확인해요."],
-    health: ["건강보험 · 장기요양보험", "진료와 장기요양에 대비하는 서로 다른 보험이에요.", "같이 고지돼도 급여명세서의 공제 줄은 구분해요."],
-    employment: ["고용보험", "실업급여와 고용안정 등에 필요한 보험이에요.", "직원 공제와 사업주만 부담하는 사업분을 나누어 봐요."],
-    accident: ["산재보험", "업무상 재해 등에 대비하며 이 사례에서는 사업주가 부담해요.", "직원 월급에서 빼지 않고 사업주 보험 고지서를 확인해요."],
-    withholding: ["근로소득 간이세액", "월급과 가족 조건에 맞는 표에서 찾아 미리 내는 소득세예요.", "급여 계산 때 간이세액표와 원천징수 자료를 확인해요."],
-    localTax: ["지방소득세 특별징수", "소득세 원천징수와 함께 지방소득세도 거두어 납부하는 일이에요.", "월급 총액이 아니라 원천징수 소득세를 기준으로 확인해요."],
-    net: ["실수령액", "지급총액에서 직원 공제를 뺀 뒤 직원에게 보내는 금액이에요.", "급여명세서의 지급·공제 합계와 이체확인서를 맞춰요."],
-    yearEnd: ["연말정산", "한 해 미리 낸 근로소득세와 최종 결정세액의 차이를 맞추는 일이에요.", "공제자료와 근로소득 원천징수영수증에서 확인해요."],
-    labor: ["일반관리비 · 인건비", "관리사무직 직원의 급여·수당·사업주 보험료·퇴직 비용 등이 담기는 곳이에요.", "주민 고지서에는 직원별 실수령액이 아닌 단지의 비용으로 연결돼요."],
-    scheduled: ["소정근로시간 · 계속근로기간", "약정한 근로시간과 근로관계가 이어진 기간이에요.", "퇴직금 자격을 볼 때 계약서와 재직 이력을 확인해요."],
-    average: ["평균임금", "사유 발생 전 3개월의 산입 임금을 같은 기간의 달력일수로 나눈 일액이에요.", "퇴직금 산정 자료에서 제외 기간과 통상임금 하한도 확인해요."],
-    retirement: ["퇴직금", "요건을 갖춘 직원이 퇴직할 때 계속근로기간에 따라 받는 급여예요.", "이 연습은 퇴직금제도이며 공식 운영성과표의 인건비 항목에도 이 이름을 써요."],
-    provision: ["퇴직급여충당금 · 퇴직급여충당부채", "교재의 충당금은 장부에 미리 반영한 퇴직급여 지급 의무와 연결돼요.", "월별 비용과 지급할 부채를 기록하며 실제 예금과는 달라요."],
-    deposit: ["퇴직급여충당예치금", "퇴직급여 지급을 위해 실제로 예치해 둔 자산이에요.", "재무상태표의 투자자산에서 확인해요. 부채를 적었다고 예금이 생기지는 않아요."],
-    irp: ["IRP · 개인형퇴직연금", "퇴직급여를 이전받는 개인 계정이에요.", "퇴직급여 지급 전에 지정 계정과 이전 예외 여부를 확인해요."],
-    retirementTax: ["퇴직소득세 · 과세이연", "퇴직소득에 대한 세금이며 과세이연은 세금 납부를 뒤로 미루는 것이에요.", "퇴직소득 원천징수 서류에서 확인해요. 면세라는 뜻은 아니에요."],
-    pensionType: ["DB · DC", "DB는 급여 산정 기준, DC는 사용자 부담금 기준이 미리 정해진 퇴직연금이에요.", "퇴직연금 규약에서 확인해요. 이 연습의 퇴직금 산식과 섞지 않아요."],
-    transaction: ["회계상 거래", "재산이나 의무 등에 생긴 변화를 돈으로 기록하는 일이에요.", "현금 이동뿐 아니라 완료한 용역의 미지급 비용도 장부에 담아요."],
-    voucher: ["입금·출금·대체 전표", "거래의 날짜·계정·금액·증빙을 묶은 기록이에요.", "여기서는 외부 수납은 입금, 송금은 출금, 돈이 오가지 않는 거래는 대체로 표현해요. ERP별 메뉴와 같다는 뜻은 아니에요."],
-    debitCredit: ["차변 · 대변", "한 거래를 양쪽에 같은 합계로 적어 무엇이 변했는지 나타내는 칸이에요.", "차변이 무조건 지출, 대변이 무조건 수입은 아니에요. 계정의 성격도 확인해요."],
-    account: ["계정과목", "같은 성격의 거래를 모아 기록하는 이름이에요.", "공동주택 회계처리기준의 공식 재무제표 서식 이름을 사용해요."],
-    payable: ["미지급금 · 미지급비용", "이미 생긴 의무 중 아직 지급하지 않은 돈이에요.", "재무상태표의 부채예요. 나중에 지급할 때 같은 비용을 다시 만들지 않아요."],
-    held: ["예수금", "직원 공제액처럼 잠시 맡아 두었다가 납부해야 하는 돈이에요.", "급여명세서 공제 합계와 장부의 부채, 기관 납부액을 대조해요."],
-    close: ["월마감 · 월별 재무제표", "한 달의 증빙·전표·잔액을 맞추고 그 달의 기록을 마무리하는 일이에요.", "월별 재무제표 작성과 회계연도 말 결산은 구분해요."],
-    assess: ["관리비 산출 · 부과", "비용을 기준대로 나누어 각 집에 받을 금액을 알리는 일이에요.", "산출표와 고지서, 미수관리비·관리비수익 전표로 이어져요."],
-    receivable: ["미수관리비 · 수납", "고지했지만 아직 못 받은 관리비와, 실제로 받는 일이에요.", "입금 때 예금은 늘고 미수관리비는 줄어요. 수익을 다시 잡지 않아요."],
-    unassessed: ["미부과관리비", "발생했지만 아직 부과하지 않은 금액을 점검하는 별도 자산 항목이에요.", "공식 재무상태표에서 미수관리비와 구분해요. 이 연습은 같은 달에 고지를 끝내요."],
-    overdue: ["체납 · 연체료수입", "납기가 지난 미납과 규약에 따라 별도로 확인할 연체료예요.", "이 단지 규약의 적용 기준을 먼저 확인해요. 전국 공통 요율로 계산하지 않아요."]
-  };
-  function courseTerms(...keys) {
-    return keys.map((key) => {
-      const [name, meaning, where] = COURSE_TERMS[key];
-      return `<details class="course-term" data-course-term="${key}"><summary>${name}</summary><p>${meaning}</p><p class="fine">${where}</p></details>`;
-    }).join("");
-  }
-
-  // src/course-view.js
-  var courseButton = (action, label, primary = false) => `<button data-action="${action}"${primary ? ' class="primary"' : ""}>${label}</button>`;
-  var moneyRows = (entries) => `<dl class="course-money">${entries.map(([label, value]) => `<div><dt>${label}</dt><dd>${won(value)}</dd></div>`).join("")}</dl>`;
-  var courseChoice = (action, title, detail, selected) => `<button data-action="${action}" aria-pressed="${selected}"><strong>${title}</strong><span>${detail}</span></button>`;
-  var documentNote = (title, body) => `<section class="course-document"><h3>${title}</h3>${body}</section>`;
-
-  // src/retirement-stage.js
-  var RETIREMENT_STEPS = ["퇴직 서류", "지급 자격", "평균임금", "준비한 의무", "지급 일정", "계정 확인", "퇴직급여 지급", "업무 기록"];
-  function initialRetirementStage() {
-    return { step: 0, type: "resign", compare: "original", liability: 5800000, payDate: "2026-12-11", accountReady: false, ledger: null, notice: "" };
-  }
-  function retirementStageActions(state) {
-    const actions = [
-      ["b:type:resign", "b:type:expiry", "b:type:dismissal"],
-      ["b:compare:original", "b:compare:short", "b:compare:hours", "b:compare:boundary"],
-      [],
-      ["b:liability:5800000", "b:liability:6000000"],
-      ["b:date:2026-12-08", "b:date:2026-12-11"],
-      ["b:account"],
-      ["b:pay"],
-      []
-    ][state.step];
-    return [...actions, ...state.step < 6 ? [`b:confirm:${state.step}`] : []];
-  }
-  function retirementStageTransition(state, action) {
-    if (!retirementStageActions(state).includes(action))
-      return state;
-    const parts = action.split(":");
-    switch (parts[1]) {
-      case "type":
-        return { ...state, type: parts[2], notice: parts[2] === "dismissal" ? "해고는 지급 처리만으로 적법해지지 않아요. 사유·제한·서면 통지·예고를 각각 검토해야 해요." : "선택한 종료 근거에 맞춰 확인할 서류가 바뀌었어요." };
-      case "compare":
-        return { ...state, compare: parts[2], notice: "비교자료만 바꿨어요. 김하늘 직원의 원자료와 실제 지급 의무는 그대로예요." };
-      case "liability":
-        return { ...state, liability: Number(parts[2]), notice: "확인한 기초 장부를 불러왔어요. 최종 금액과의 차이만 이번에 비용으로 조정해요." };
-      case "date":
-        return { ...state, payDate: parts[2], notice: "예정일을 바꿨어요. 두 날짜 모두 이 사례에서 지급 사유 발생일부터 14일 안이에요." };
-      case "account":
-        return { ...state, accountReady: true, notice: "본인 지정 IRP 확인서를 연결했어요. 입금 전 이름과 계정 정보를 대조했어요." };
-      case "pay": {
-        const ledger = settleRetirement({ cash: 6000000, liability: state.liability, expense: 0, paid: 0 }, retirementQuote(RETIREMENT_SAMPLE));
-        return { ...state, step: 7, ledger, notice: `${state.payDate}에 세전 퇴직급여 ${won(ledger.paid)}를 IRP로 이전했어요. 퇴직소득세는 이 사례에서 과세이연돼요.` };
-      }
-      case "confirm": {
-        if (state.step === 0 && state.type === "dismissal")
-          return { ...state, notice: "해고 검토 요청을 남겼어요. 이 서류만으로 종료를 확정할 수 없어요. 합의된 자진 퇴사 또는 갱신 쟁점 없는 계약 만료 사례를 불러와 계속해 보세요." };
-        if (state.step === 5 && !state.accountReady)
-          return { ...state, notice: "지정 계정 확인서가 아직 없어요. 급여계좌로 자동 송금하지 않고 확인서를 먼저 연결해요." };
-        return { ...state, step: state.step + 1, notice: "" };
-      }
-      default:
-        throw new RangeError("Unknown retirement stage action");
-    }
-  }
-  function retirementScene(state) {
-    const quote = retirementQuote(RETIREMENT_SAMPLE);
-    const next = (label) => courseButton(`b:confirm:${state.step}`, label, true);
-    switch (state.step) {
-      case 0:
-        return `<h2>퇴직 요청이 도착했어요.</h2><p class="voice">“마지막 근무와 인수인계를 마쳤어요. 지급 준비도 같이 확인해 주세요.”<span>김하늘 · 느티나무 관리실</span></p>
-      <p>같은 날짜라도 퇴직 유형에 따라 확인할 서류가 달라요. 종료 근거가 확인된 자료 묶음을 불러와 보세요.</p>
-      <div class="choices">${courseChoice("b:type:resign", "자진 퇴사", "사직 의사·합의된 종료일 확인", state.type === "resign")}${courseChoice("b:type:expiry", "계약 기간 만료", "유효한 계약·갱신 쟁점 없음 확인", state.type === "expiry")}</div>
-      ${courseButton("b:type:dismissal", "사용자에 의한 종료라면?")}
-      ${documentNote("확인할 서류", `<p>${state.type === "resign" ? "본인 사직 의사, 접수 기록, 당사자가 합의한 종료일, 인수인계 자료를 확인해요. 사직서를 낸 날짜가 곧 퇴직일은 아니에요." : state.type === "expiry" ? "계약서의 만료일, 갱신 이력과 약속, 실제 종료일을 확인해요. 기간 중 일방 종료나 갱신기대권 쟁점은 별도 검토해요." : "상시 5명 이상 일반 적용 사업장 사례예요. 정당한 이유와 해고 제한, 서면으로 밝힌 사유·시기, 해고예고 또는 수당을 각각 검토해요. 경영상 해고는 별도 요건이 있어요. 퇴직금을 지급한다고 해고가 적법해지는 것은 아니에요."}</p>`)}
-      <p class="fine">별도 연습 자료: 마지막 재직일 2026.11.30, 퇴직 효력일 2026.12.01. 종료 효력에 다툼 없는 직접 고용 사무직을 가정해요.</p>${next("종료 서류 확인하고 자격 보기")}`;
-      case 1: {
-        const cases = {
-          original: RETIREMENT_SAMPLE,
-          short: { ...RETIREMENT_SAMPLE, hireDate: "2025-12-02" },
-          hours: { ...RETIREMENT_SAMPLE, weeklyHours: 14 },
-          boundary: { ...RETIREMENT_SAMPLE, hireDate: "2025-12-01", weeklyHours: 15 }
-        };
-        const result = retirementQuote(cases[state.compare]);
-        return `<h2>일한 기간과 약정 시간을 봐요.</h2>
-        ${documentNote("직원 원자료", "<p>입사 2024.12.01 → 퇴직 2026.12.01<br>재직 중 매주 소정근로 40시간, 근속 단절 없음.</p>")}
-        <p>계속근로 1년 이상이고, 4주 평균 1주 소정근로시간이 15시간 이상인지 확인해요. 초과근로 시간을 더해서 자격을 만들지는 않아요.</p>
-        <div class="choices">${courseChoice("b:compare:original", "원자료", "2년 · 주 40시간", state.compare === "original")}${courseChoice("b:compare:boundary", "경계 비교", "딱 1년 · 주 15시간", state.compare === "boundary")}${courseChoice("b:compare:short", "기간 비교", "1년에 하루 부족", state.compare === "short")}${courseChoice("b:compare:hours", "시간 비교", "2년 · 주 14시간", state.compare === "hours")}</div>
-        <p class="course-result" role="status">${result.eligible ? "이 자료는 법정 퇴직금 자격을 충족해요." : "이 자료는 법정 퇴직금 자격을 충족하지 않아요. 별도 약정 혜택은 따로 확인해요."}</p>
-        <p class="fine">고정시간 자료의 비교예요. 시간이 들쭉날쭉하면 마지막 4주만 보고 전체 근속을 판단하지 않아요.</p>${courseTerms("scheduled")}${next("직원 원자료로 계산하기")}`;
-      }
-      case 2:
-        return `<h2>세 달을 90일로 고정하지 않아요.</h2>
-      ${documentNote("퇴직 직전 급여대장", "<p>9월 30일 · 3,000,000원<br>10월 31일 · 3,000,000원<br>11월 30일 · 3,000,000원</p><p>퇴직일은 빼고 주말·공휴일은 포함해요. 이 사례에는 제외 기간·상여·연차수당 가산이 없어요.</p>")}
-      ${moneyRows([["산입 임금 총액", 9000000], ["계산한 1일 평균임금(표시 반올림)", Math.round(quote.averageDaily)], ["확인된 1일 통상임금", 1e5]])}
-      <p>9,000,000원 ÷ <strong>${quote.averageDays}일</strong>. 평균임금이 통상임금보다 낮으므로 <strong>${won(quote.appliedDaily)}</strong>을 적용해요.</p>
-      <p>적용 일액 × 30일 × (${quote.serviceDays}일 ÷ 365) = <strong>${won(quote.gross)}</strong>. 계속근로 1년당 30일분 이상이라는 원칙을 일수에 비례한 예시예요.</p>
-      ${courseTerms("average", "ordinary", "retirement")}${next("확정액을 준비 내역과 맞추기")}`;
-      case 3:
-        return `<h2>이미 비용으로 잡은 몫을 찾아요.</h2><p>앞선 월별 계상은 장부상 의무를 쌓는 일이었어요. 실제 예금은 별도로 마련되어 있어요.</p>
-      <div class="choices">${courseChoice("b:liability:5800000", "580만원 기록", "최근 월별 계상 25만원 포함", state.liability === 5800000)}${courseChoice("b:liability:6000000", "600만원 기록", "확정액만큼 계상된 비교 장부", state.liability === 6000000)}</div>
-      ${moneyRows([["기록된 충당부채", state.liability], ["실제 준비 예금", 6000000], ["이번에 더 반영할 퇴직금 비용", 6000000 - state.liability]])}
-      <p>월별 25만원은 이 장부의 가상 추계액이에요. 법정 적립률이 아니에요. 부족분만 조정하고, 지급할 때 600만원 전부를 다시 부과하지 않아요.</p>
-      ${courseTerms("provision", "deposit", "labor")}${next("지급 일정 준비하기")}`;
-      case 4:
-        return `<h2>지급 기한 안에 일정을 잡아요.</h2><p>지급 사유 발생일은 2026.12.01이에요. 원칙은 사유 발생일부터 14일 이내 지급이에요.</p>
-      <div class="choices">${courseChoice("b:date:2026-12-08", "12월 8일", "확인 서류를 먼저 모아 지급", state.payDate === "2026-12-08")}${courseChoice("b:date:2026-12-11", "12월 11일", "이번 처리 일정에 맞춰 지급", state.payDate === "2026-12-11")}</div>
-      <p>특별한 사정이 있으면 당사자 합의로 기일을 연장할 수 있어요. 회사의 월말 지급 관행만으로 늦출 수는 없어요. 연장 합의와 지연이자 문제도 별개예요.</p>
-      <p class="fine">두 선택은 모두 기한 안인 예시일이며 법정 마감일을 계산한 결과가 아니에요. 예정일은 ${state.payDate.replaceAll("-", ".")}로 기록돼요.</p>${next("지급받을 계정 확인하기")}`;
-      case 5:
-        return `<h2>급여계좌와 IRP를 구분해요.</h2><p>김하늘 직원은 42세, 세전 퇴직금 600만원이고 별도 이전 예외가 없어요. 본인이 지정한 IRP로 이전할 사례예요.</p>
-      ${documentNote("지급 준비 서류", `<p>종료일·자격·금액 확인 완료<br>지정 IRP 확인서: <strong>${state.accountReady ? "연결됨" : "아직 없음"}</strong></p>`)}
-      ${courseButton("b:account", state.accountReady ? "연결된 확인서 다시 대조하기" : "본인 지정 IRP 확인서 연결하기")}
-      <p>55세 이후 퇴직해 급여를 받거나 퇴직급여 300만원 이하인 경우 등에는 이전 예외가 있어요. 소액이라고 세금까지 면제되는 것은 아니에요.</p>
-      ${courseTerms("irp", "retirementTax")}${next("지급 명세 준비하기")}`;
-      case 6:
-        return `<h2>준비한 예금으로 지급해요.</h2>
-      ${moneyRows([["세전 퇴직금", quote.gross], ["IRP 이전액", quote.gross], ["지급 전 예금", 6000000], ["이번 추가 퇴직금 비용", 6000000 - state.liability]])}
-      <p>퇴직소득세는 <strong>과세이연</strong>. 이 사례는 연금계좌 이전 요건을 갖춰 지금 원천징수하지 않아요. 나중의 수령 방식에 따른 과세가 남아 있어요.</p>
-      <p>장부는 부족분을 먼저 조정한 뒤, 차변 퇴직급여충당부채 / 대변 퇴직급여충당예치금으로 지급을 연결해요. 장기수선충당금에서는 꺼내지 않아요.</p>
-      <p>확인한 지급일: ${state.payDate.replaceAll("-", ".")}</p>${courseButton("b:pay", "확인한 IRP로 지급 기록하기", true)}`;
-      case 7:
-        return `<h2>퇴직 업무 기록이 남았어요.</h2>${moneyRows([["지급한 퇴직급여", state.ledger.paid], ["남은 해당 직원 충당부채", state.ledger.liability], ["남은 준비 예금", state.ledger.cash], ["이번에 추가한 비용만", state.ledger.expense]])}
-      <p>원래 반영했던 비용은 다시 걷지 않았어요. 종료 서류·계산 자료·이체확인·퇴직소득 원천징수 자료를 함께 보관해요. 보험 자격상실 등 후속 신고도 기관별 요건을 확인해요.</p>
-      ${courseTerms("pensionType")}<p class="fine">DB는 사용자가 운용 책임을, DC는 근로자가 운용 지시를 맡아요. 이 업무는 퇴직연금이 아닌 퇴직금제도 사례였어요.</p>`;
-      default:
-        throw new RangeError("Unknown retirement scene");
-    }
-  }
-
   // src/vouchers.js
   function freeze(value) {
     if (value && typeof value === "object") {
@@ -1240,13 +495,23 @@ SOFTWARE.
       ...lines
     };
   }
-  function createLedger() {
-    return freeze({ vouchers: [], closedThrough: null });
+  function createLedger(opening = { 예금: 4000000, 전기이월이익잉여금: 4000000 }) {
+    requireValue(opening && typeof opening === "object" && !Array.isArray(opening), "OPENING", "기초 잔액은 계정과목별 금액으로 입력해 주세요.");
+    const balances = {};
+    for (const [account, amount] of Object.entries(opening)) {
+      requireValue(Object.hasOwn(ACCOUNT_METADATA, account), "ACCOUNT", "이 예제의 정확한 계정과목을 골라 주세요.");
+      requireValue(["assets", "liabilities", "equity"].includes(ACCOUNT_METADATA[account].category), "ACCOUNT", "기초 잔액에는 자산·부채·순자산 계정만 입력해 주세요.");
+      requireValue(Number.isSafeInteger(amount) && amount >= 0, "AMOUNT", "기초 잔액은 0 이상의 안전한 정수 원이어야 해요.");
+      balances[account] = amount;
+    }
+    const ledger = { opening: balances, vouchers: [], closedThrough: null };
+    requireValue(ledgerSummary(ledger).equation.balanced, "UNBALANCED", "기초 잔액의 회계등식을 맞춰 주세요.");
+    return freeze(ledger);
   }
   function ledgerSummary(ledger) {
     const balances = Object.fromEntries(Object.keys(ACCOUNT_METADATA).map((account) => [account, 0]));
-    balances.예금 = 4000000;
-    balances.전기이월이익잉여금 = 4000000;
+    for (const [account, amount] of Object.entries(ledger.opening))
+      balances[account] = amount;
     for (const voucher of ledger.vouchers) {
       for (const side of ["debit", "credit"]) {
         for (const { account, amount } of voucher[side]) {
@@ -1383,140 +648,973 @@ SOFTWARE.
     credit: credit.map(([account, amount]) => ({ account, amount }))
   })));
 
-  // src/voucher-stage.js
-  var VOUCHER_STEPS = ["증빙함", "출금 전표", "대체 전표", "월별 비용", "마감 점검", "관리비 부과", "입금 전표", "미수와 지급", "월별 기록"];
-  function initialVoucherStage() {
-    return { step: 0, ledger: createLedger(), document: "received", amount: 50000, account: "일반사무용품비", bankChecked: false, receipt: "partial", collect: "now", notice: "" };
-  }
-  function voucherStageActions(state) {
-    const actions = [
-      ["c:document:received", "c:document:draft", "c:confirm:0"],
-      ["c:post:1"],
-      ["c:post:2"],
-      ["c:post:3"],
-      ["c:reconcile", "c:confirm:4"],
-      ["c:assess"],
-      ["c:receipt:partial", "c:receipt:full", "c:receive"],
-      ["c:collect:now", "c:collect:later", "c:settle"],
-      []
-    ][state.step];
-    if (state.step === 1)
-      return [...actions, ...["일반사무용품비", "청소비", "미지급금"].map((name) => `c:account:${name}`), ...Array.from({ length: 101 }, (_, index) => `c:amount:${index * 1000}`)];
-    return actions;
-  }
-  function voucherStageTransition(state, action) {
-    if (!voucherStageActions(state).includes(action))
-      return state;
-    const [, kind, value] = action.split(":");
-    switch (kind) {
-      case "document":
-        return { ...state, document: value, notice: value === "draft" ? "아직 이행·선금·지급의무 없는 발주 초안이에요. 장부 금액은 변하지 않아요." : "인수와 이체가 확인된 거래예요. 날짜와 금액을 전표로 옮길 수 있어요." };
-      case "amount":
-        return { ...state, amount: Number(value), notice: "" };
-      case "account":
-        return { ...state, account: value, notice: ACCOUNT_METADATA[value].meaning };
-      case "receipt":
-        return { ...state, receipt: value, notice: value === "full" ? "열 집 모두의 입금 자료를 불러왔어요. 아직 기록 전이에요." : "102호를 뺀 아홉 집 입금 자료예요. 102호 원금은 받을 돈으로 남아요." };
-      case "collect":
-        return { ...state, collect: value, notice: value === "now" ? "늦게 들어온 입금 자료를 반영할 거예요. 다시 고지하지 않아요." : "입금 자료가 아직 없는 경로예요. 받을 돈과 후속 확인 업무를 남겨요." };
-      case "reconcile":
-        return { ...state, bankChecked: true, notice: `은행 잔액 ${won(ledgerSummary(state.ledger).cash)}과 장부를 대조했어요. 급여 공제는 예수금, 미납 보험료는 미지급비용으로 남아 있어요.` };
-      case "confirm": {
-        if (state.step === 0 && state.document === "draft")
-          return { ...state, notice: "발주 초안을 보류함에 넣었어요. 아직 분개할 재산·의무 변화가 없어요. 인수·이체 증빙 묶음을 불러와 처리해 보세요." };
-        if (state.step === 4 && !state.bankChecked)
-          return { ...state, notice: "은행 잔액 대조가 빠졌어요. 차변·대변이 맞더라도 누락이나 잘못된 계정까지 자동으로 찾은 것은 아니에요." };
-        return { ...state, step: state.step + 1, notice: "" };
-      }
-      case "post": {
-        if (state.step === 1 && (state.amount !== 50000 || state.account !== "일반사무용품비"))
-          return { ...state, notice: "증빙은 관리사무소 소모품 50,000원이에요. 금액과 계정을 증빙에 맞춰 고쳐 주세요. 아직 전표를 기록하지 않았어요." };
-        const entries = state.step === 1 ? [{ ...VOUCHER_SAMPLES[0], debit: [{ account: state.account, amount: state.amount }] }] : state.step === 2 ? [VOUCHER_SAMPLES[1]] : VOUCHER_SAMPLES.slice(2, 5);
-        try {
-          const ledger = entries.reduce(postVoucher, state.ledger);
-          return { ...state, ledger, step: state.step + 1, notice: `${entries.length}건을 기록했어요. 예금 ${won(ledgerSummary(ledger).cash)}, 기록된 비용 ${won(ledgerSummary(ledger).expenses)}이에요.` };
-        } catch (error) {
-          if (!(error instanceof VoucherError))
-            throw error;
-          return { ...state, notice: error.message };
-        }
-      }
-      case "assess": {
-        const ledger = closePeriod(postVoucher(state.ledger, VOUCHER_SAMPLES[5]), "2026-11");
-        return { ...state, ledger, step: 6, notice: "고지 후 11월 전산 마감을 잠갔어요. 예금은 그대로이고 미수관리비와 관리비수익이 각각 2,550,000원 생겼어요." };
-      }
-      case "receive": {
-        const amount = state.receipt === "full" ? 2550000 : 2295000;
-        const voucher = { ...VOUCHER_SAMPLES[6], evidence: state.receipt === "full" ? "열 세대 은행 입금내역" : VOUCHER_SAMPLES[6].evidence, description: "11월분 관리비 원금 수납", debit: [{ account: "예금", amount }], credit: [{ account: "미수관리비", amount }] };
-        return { ...state, ledger: postVoucher(state.ledger, voucher), step: 7, notice: `${won(amount)}을 수납했어요. 비용과 관리비수익은 다시 만들지 않았어요.` };
-      }
-      case "settle": {
-        let ledger = VOUCHER_SAMPLES.slice(7).reduce(postVoucher, state.ledger);
-        const remaining = ledgerSummary(ledger).receivable;
-        if (remaining && state.collect === "now") {
-          ledger = postVoucher(ledger, { id: "J10", date: "2026-12-15", period: "2026-12", kind: "입금", evidence: "102호 원금 입금 확인서", description: "미수관리비 원금 회수", debit: [{ account: "예금", amount: remaining }], credit: [{ account: "미수관리비", amount: remaining }] });
-        }
-        return { ...state, ledger, step: 8, notice: `청소대금과 기관 납부 채무를 지급하고, 확인된 입금만 반영했어요. ${state.receipt === "full" ? "모든 세대가 납기 전에 낸 경로라 이 연습의 고지액은 완납됐어요." : "연체료는 규약 확인 전이라 계산하거나 완납 처리하지 않았어요."}` };
-      }
-      default:
-        throw new RangeError("Unknown voucher stage action");
+  // src/payroll.js
+  var PRESETS = {
+    ABS: { employment: 31530, incomeTax: 127220, localTax: 12720, taxBand: [3500000, 3520000] },
+    LEAVE: { employment: 33840, incomeTax: 163920, localTax: 16390, taxBand: [3760000, 3780000] }
+  };
+  function nonnegative(value, name) {
+    if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
+      throw new RangeError(`${name} must be a finite nonnegative number`);
     }
   }
-  var voucherView = (voucher) => documentNote(`${voucher.kind} 전표 · ${voucher.date.replaceAll("-", ".")}`, `<p>${voucher.description}</p>${["debit", "credit"].map((side) => `<h4>${side === "debit" ? "차변" : "대변"}</h4>${moneyRows(voucher[side].map((line) => [line.account, line.amount]))}`).join("")}<p class="fine">증빙: ${voucher.evidence}</p>`);
-  function voucherScene(state) {
+  function wageBreakdown(input) {
+    const {
+      base,
+      hourly,
+      overtimeHours,
+      holidayHours,
+      nightPeriods,
+      absenceHours,
+      missedWeeklyRestHours,
+      paidLeaveDays,
+      leaveBalance,
+      unpaidAbsenceAgreed
+    } = input;
+    for (const key of [
+      "base",
+      "hourly",
+      "overtimeHours",
+      "holidayHours",
+      "absenceHours",
+      "missedWeeklyRestHours",
+      "paidLeaveDays",
+      "leaveBalance"
+    ])
+      nonnegative(input[key], key);
+    if (hourly === 0 || holidayHours > 24 || paidLeaveDays > leaveBalance) {
+      throw new RangeError("Confirm hourly wage, a single holiday, and available leave");
+    }
+    if ((absenceHours || missedWeeklyRestHours) && unpaidAbsenceAgreed !== true) {
+      throw new RangeError("Absence and weekly-rest deductions need explicit contract confirmation");
+    }
+    if (!Array.isArray(nightPeriods))
+      throw new TypeError("nightPeriods must contain worked intervals");
+    let nightMinutes = 0;
+    for (const period of nightPeriods) {
+      if (!Array.isArray(period) || period.length !== 2)
+        throw new TypeError("Use [start, end] minutes");
+      const [start, end] = period;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= 1440 || end <= start || end > 1800) {
+        throw new RangeError("Work intervals must start within a day and end by next-day 06:00");
+      }
+      nightMinutes += Math.max(0, Math.min(end, 360) - start) + Math.max(0, Math.min(end, 1800) - Math.max(start, 1320));
+    }
+    const overtime = hourly * overtimeHours * 1.5;
+    const holidayFirst = hourly * Math.min(holidayHours, 8) * 1.5;
+    const holidayExtra = hourly * Math.max(holidayHours - 8, 0) * 2;
+    const night = hourly * nightMinutes / 60 * 0.5;
+    const absence = hourly * absenceHours;
+    const weeklyRest = hourly * missedWeeklyRestHours;
+    const gross = base - absence - weeklyRest + overtime + holidayFirst + holidayExtra + night;
+    nonnegative(gross, "gross");
+    return {
+      base,
+      overtime,
+      holidayFirst,
+      holidayExtra,
+      night,
+      nightMinutes,
+      absence,
+      weeklyRest,
+      paidLeaveDeduction: 0,
+      leaveUsed: paidLeaveDays,
+      leaveRemaining: leaveBalance - paidLeaveDays,
+      gross
+    };
+  }
+  function payrollQuote(presetId) {
+    if (!Object.hasOwn(PRESETS, presetId))
+      throw new RangeError("Use the ABS or LEAVE supplied document");
+    const preset = PRESETS[presetId];
+    const attendance = {
+      december22: presetId === "ABS" ? "unpaid-absence" : "approved-paid-leave",
+      december29: "approved-paid-leave",
+      base: 3344000,
+      hourly: 16000,
+      overtimeHours: 7,
+      holidayHours: 9,
+      nightPeriods: [[780, 1020], [1080, 1260], [1320, 1440], [1200, 1380], [1080, 1320]],
+      absenceHours: presetId === "ABS" ? 8 : 0,
+      missedWeeklyRestHours: presetId === "ABS" ? 8 : 0,
+      paidLeaveDays: presetId === "ABS" ? 1 : 2,
+      leaveBalance: 5,
+      unpaidAbsenceAgreed: true
+    };
+    const wages = wageBreakdown(attendance);
+    const workerLines = [
+      { id: "pension", label: "국민연금", amount: 152000 },
+      { id: "health", label: "건강보험", amount: 107850 },
+      { id: "ltc", label: "장기요양보험", amount: 14170 },
+      { id: "employment", label: "고용보험", amount: preset.employment },
+      { id: "accident", label: "산재보험", amount: 0 },
+      { id: "incomeTax", label: "근로소득세", amount: preset.incomeTax },
+      { id: "localTax", label: "지방소득세", amount: preset.localTax }
+    ];
+    const employerLines = [
+      { id: "pension", label: "국민연금", amount: 152000 },
+      { id: "health", label: "건강보험", amount: 107850 },
+      { id: "ltc", label: "장기요양보험", amount: 14170 },
+      { id: "employment", label: "고용보험", amount: 40250 },
+      { id: "accident", label: "산재보험", amount: 28000 }
+    ];
+    const deductions = workerLines.reduce((sum, line) => sum + line.amount, 0);
+    const employerTotal = employerLines.reduce((sum, line) => sum + line.amount, 0);
+    return {
+      presetId,
+      documentId: `S-${presetId}-2026-12`,
+      period: "2026-12",
+      asOf: "2026-12-09",
+      family: 1,
+      children: 0,
+      withholdingPercent: 100,
+      nonTaxable: 0,
+      bonus: 0,
+      taxBand: [...preset.taxBand],
+      attendance,
+      wages,
+      gross: wages.gross,
+      deductions,
+      net: wages.gross - deductions,
+      employerTotal,
+      laborCost: wages.gross + employerTotal,
+      workerLines,
+      employerLines
+    };
+  }
+
+  // src/run-finance.js
+  function openingLedger(cash = 4400000) {
+    return createLedger({
+      예금: cash,
+      미수관리비: 300000,
+      미지급금: 1e5,
+      전기이월이익잉여금: cash + 200000
+    });
+  }
+  function runSummary(state) {
     const summary = ledgerSummary(state.ledger);
-    switch (state.step) {
-      case 0:
-        return `<h2>어떤 서류가 장부로 갈까요?</h2><p class="voice">“11월 기록을 모았어요. 견적부터 입금까지 섞여 있네요.”<span>느티나무 관리실</span></p>
-      <p>실제 거래를 확인하는 별도 연습 장부예요. 급여·보험은 이 사례의 검증된 대장 금액을 받아 쓰며 앞 단계의 개인 명세와 합산하지 않아요.</p>
-      <div class="choices">${courseChoice("c:document:received", "인수·이체 자료", "사무용품 50,000원 지급 완료", state.document === "received")}${courseChoice("c:document:draft", "발주 초안", "아직 이행·선금·지급의무 없음", state.document === "draft")}</div>
-      ${courseTerms("transaction", "voucher")}<p class="fine">시작 예금 4,000,000원, 전기이월이익잉여금 4,000,000원. 독자 학습 화면이며 XP-ERP 화면이나 공식 실습 프로그램이 아니에요.</p>${courseButton("c:confirm:0", "선택한 증빙 처리하기", true)}`;
-      case 1:
-        return `<h2>소모품 지급을 전표로 적어요.</h2>${documentNote("받은 증빙", "<p>11월 2일 관리사무소 소모품 인수 · 계좌이체 50,000원. 현금 지급이 아니에요.</p>")}
-      <label for="voucher-account">차변 계정과목</label><select id="voucher-account" data-course-field="c:account">${["일반사무용품비", "청소비", "미지급금"].map((name) => `<option${state.account === name ? " selected" : ""}>${name}</option>`).join("")}</select>
-      <p class="fine">${ACCOUNT_METADATA[state.account].hierarchy.join(" → ")}<br>${ACCOUNT_METADATA[state.account].meaning}</p>
-      <label for="voucher-amount">차변 금액 (원 · 이 연습은 천 원 단위)</label><input id="voucher-amount" data-course-field="c:amount" type="number" inputmode="numeric" min="0" max="100000" step="1000" value="${state.amount}">
-      ${moneyRows([["대변 예금 (이체확인서)", 50000]])}${courseTerms("debitCredit", "account")}${courseButton("c:post:1", "출금 전표 기록하기", true)}`;
-      case 2:
-        return `<h2>돈을 보내기 전에도 비용이 생겨요.</h2><p>청소가 완료되어 검수했고 금액도 확정됐어요. 대금 지급은 다음 달이에요.</p>${voucherView(VOUCHER_SAMPLES[1])}
-      <p>예금은 아직 줄지 않아요. 이번 달 청소비와 나중에 지급할 미지급금이 같이 생겨요.</p>${courseTerms("payable")}${courseButton("c:post:2", "청소 대체 전표 기록하기", true)}`;
-      case 3:
-        return `<h2>직원 비용도 해당 월에 모아요.</h2><p>검증을 마친 별도 예시 급여대장과 보험 고지, 퇴직 추계 승인서예요. 이 금액은 법정 요율이나 앞 단계 직원의 실수령액이 아니에요.</p>
-      ${VOUCHER_SAMPLES.slice(2, 5).map(voucherView).join("")}
-      <p>직원 공제액은 예수금으로 보관하고 사업주 보험료만 추가 비용이에요. 월 퇴직 추계 비용도 지급과 구분해요.</p>${courseTerms("held", "provision")}${courseButton("c:post:3", "확인한 전표 세 건 연결하기", true)}`;
-      case 4:
-        return `<h2>부과하기 전에 잔액을 맞춰요.</h2>${moneyRows([["현재 예금", summary.cash], ["이번 달 비용", summary.expenses], ["미지급금", summary.balances.미지급금], ["미지급비용", summary.balances.미지급비용], ["예수금", summary.balances.예수금]])}
-      <p>증빙과 귀속월은 확인했어요. 은행 잔액 대조는 <strong>${state.bankChecked ? "완료" : "아직 미완료"}</strong>예요.</p>${courseButton("c:reconcile", "은행 잔액 1,930,000원과 대조하기")}
-      <p>지금은 비용 마감 <strong>점검</strong>이에요. 고지 전표까지 기록한 뒤 전산 월마감을 잠글 거예요. 실제로는 소장과 감사가 다음 달 초 월말 기준 예금잔고 증명을 받아 대조해요.</p>${courseTerms("close", "unassessed")}${courseButton("c:confirm:4", "점검 마치고 세대별 산출하기", true)}`;
-      case 5:
-        return `<h2>열 집에 비용을 나누어 알려요.</h2>${moneyRows([["일반관리비 총액", 2450000], ["청소비 총액", 1e5], ["총 부과액", summary.expenses]])}
-      <p>이 사례의 규약: 일반관리비는 공급면적 비례, 청소비는 세대 균등. 열 집의 면적이 모두 같아요.</p>
-      <p>집마다 일반관리비 245,000원 + 청소비 10,000원 = <strong>255,000원</strong>.</p>
-      <details><summary>열 집 산출표 보기</summary>${moneyRows(HOMES.map((home) => [`${home}호`, 255000]))}</details>
-      ${voucherView(VOUCHER_SAMPLES[5])}<p>아직 수납 전이라 예금 ${won(summary.cash)}은 바뀌지 않아요. 이 예시는 사용료·장기수선충당금이 없는 별도 월 장부예요. 원래 세 달 게임에서 그 구분도 연습할 수 있어요.</p>
-      ${courseTerms("assess")}${courseButton("c:assess", "고지서 발행하고 11월 마감하기", true)}`;
-      case 6: {
-        const received = state.receipt === "full" ? 2550000 : 2295000;
-        return `<h2>고지한 돈과 받은 돈은 달라요.</h2><p>12월 5일 은행 입금 자료예요. 이 사례의 납기는 12월 10일이라 아직 미수가 곧 체납은 아니에요.</p>
-        <div class="choices">${courseChoice("c:receipt:partial", "아홉 집 입금", "102호는 아직 입금 전", state.receipt === "partial")}${courseChoice("c:receipt:full", "열 집 입금", "모든 집의 원금 확인", state.receipt === "full")}</div>
-        ${moneyRows([["확인한 원금 입금", received], ["수납 후 남을 미수관리비", 2550000 - received]])}
-        <p>입금 전표: 차변 예금 / 대변 미수관리비. 수납했다고 관리비수익을 또 적지 않아요.</p>${courseTerms("receivable")}${courseButton("c:receive", "은행 자료대로 입금 전표 기록하기", true)}`;
+    const salary = payrollQuote(state.attendance);
+    const payrollReserved = state.salaryPaid ? summary.balances.예수금 + summary.balances.미지급비용 : salary.laborCost;
+    return {
+      ...summary,
+      salary,
+      payrollReserved,
+      available: summary.cash - payrollReserved - summary.balances.미지급금
+    };
+  }
+  function recordRunEvent(state, event) {
+    return postVoucher(state.ledger, {
+      id: `2026-12:${event.id}`,
+      date: "2026-12-31",
+      kind: event.kind,
+      evidence: event.evidence,
+      description: event.description,
+      debit: event.debit.map(([account, amount]) => ({ account, amount })),
+      credit: event.credit.map(([account, amount]) => ({ account, amount }))
+    });
+  }
+  function payRunSalary(state) {
+    const quote = payrollQuote(state.attendance);
+    const base = quote.wages.base - quote.wages.absence - quote.wages.weeklyRest;
+    const allowances = quote.gross - base;
+    const employer = Object.fromEntries(quote.employerLines.map((line) => [line.id, line.amount]));
+    return recordRunEvent(state, {
+      id: quote.documentId,
+      kind: "출금",
+      evidence: `${quote.documentId} 확정 근태·급여·보험 자료와 이체확인서`,
+      description: "김가람의 12월 급여 지급과 별도 사용자 보험 비용",
+      debit: [
+        ["급여", base],
+        ["제수당", allowances],
+        ["국민연금", employer.pension],
+        ["건강보험료", employer.health + employer.ltc],
+        ["고용보험료", employer.employment],
+        ["산재보험료", employer.accident]
+      ],
+      credit: [["예금", quote.net], ["예수금", quote.deductions], ["미지급비용", quote.employerTotal]]
+    });
+  }
+
+  // src/run-environment.js
+  var runEnvironment = {
+    observe(state) {
+      const summary = runSummary(state);
+      return {
+        phase: state.phase,
+        outcome: state.outcome,
+        visits: state.visits,
+        usedVisits: state.usedVisits,
+        residentLeaves: state.residentLeaves,
+        crewLeaves: state.crewLeaves,
+        cash: summary.cash,
+        netSalary: summary.salary.net,
+        laborCost: summary.salary.laborCost,
+        payrollReserved: summary.payrollReserved,
+        payable: summary.balances.미지급금,
+        receivable: summary.receivable,
+        cleaningPaid: state.cleaningPaid,
+        salaryReady: state.salaryReady,
+        salaryPaid: state.salaryPaid,
+        collected: state.collected,
+        inspected: state.inspected,
+        extraPromised: state.extraPromised,
+        extraPaid: state.extraPaid,
+        assessed: state.assessed,
+        reconciled: state.reconciled,
+        paused: state.paused
+      };
+    },
+    task({ difficulty }) {
+      return {
+        cash: [5000000, 4400000, 4000000][difficulty],
+        visits: [6, 4, 3][difficulty]
+      };
+    },
+    setup(state, task) {
+      state.ledger = openingLedger(task.spec.cash);
+      state.visits = task.spec.visits;
+    },
+    verify(state) {
+      return {
+        success: state.outcome === "won",
+        outcome: state.outcome,
+        score: state.outcome === "won" ? 1 : 0,
+        metrics: {
+          cash: runSummary(state).cash,
+          visits: state.usedVisits,
+          extraCompleted: Number(state.extraPaid)
+        }
+      };
+    },
+    counterfactual(state) {
+      return [{ ...state, seed: state.seed + 1 >>> 0, _rng: state._rng + 1 >>> 0 }];
+    }
+  };
+
+  // src/run-rules.js
+  function initialRun(seed = 1) {
+    return {
+      ledger: openingLedger(),
+      phase: "first-handoff",
+      outcome: "playing",
+      attendance: seed % 3 === 0 ? "ABS" : "LEAVE",
+      visits: 4,
+      usedVisits: 0,
+      residentLeaves: seed % 2 ? 2 : 4,
+      crewLeaves: seed % 2 ? 4 : 2,
+      cleaningPaid: false,
+      salaryReady: false,
+      salaryPaid: false,
+      collected: false,
+      inspected: false,
+      extraPromised: false,
+      extraPaid: false,
+      assessed: false,
+      reconciled: false,
+      paused: false,
+      assessedAmount: 0,
+      cause: "",
+      events: [],
+      lastEvent: { actor: "cleaner", kind: "arrival", text: "지난달 청소를 마친 순옥 씨가 대금을 기다려요." }
+    };
+  }
+  var action = (id, type, actor, label, preview, extras = {}) => ({ id, type, actor, label, preview, ...extras });
+  function runActions(state) {
+    if (state.outcome !== "playing")
+      return [];
+    if (state.paused)
+      return [action("pause", "pause", "manager", "이어서", "진행을 이어가요.", { idle: true })];
+    const list = [
+      action("wait", "wait", "manager", "다음 방문으로", "방문 1회를 쓰고 남은 요청을 기다려요.", { idle: true }),
+      action("pause", "pause", "manager", "쉬기", "돈과 방문은 그대로예요.")
+    ];
+    if (!state.cleaningPaid) {
+      list.push(action("settle:cleaner", "settle", "cleaner", "10만원 지급", "지난달 미지급금 10만원과 예금이 함께 줄어요."));
+      return list;
+    }
+    const summary = runSummary(state);
+    if (state.visits > 0) {
+      if (!state.salaryReady)
+        list.push(action("visit:worker", "visit", "worker", "급여 자료 받기", "방문 1회 · 확정 근태와 공제 자료를 받아요."));
+      if (!state.collected && state.usedVisits < state.residentLeaves) {
+        list.push(action("visit:resident", "visit", "resident", "미수 30만원 받기", "방문 1회 · 지난달 원금만 수납해요."));
       }
-      case 7:
-        return `<h2>남은 원금과 지급할 돈을 살펴요.</h2>${moneyRows([["아직 받을 원금", summary.receivable], ["청소업체에 지급할 금액", 1e5], ["기관에 납부할 예수금·보험", 280000]])}
-      <p>업체·기관 송금 자료가 도착했어요. 비용은 이미 반영했으니 이번에는 채무와 예금만 줄여요.</p>
-      ${summary.receivable ? `<p>12월 15일이 되어 납기를 넘긴 102호 원금의 후속 자료를 불러와 보세요.</p><div class="choices">${courseChoice("c:collect:now", "늦은 입금 확인", "원금 255,000원만 입금", state.collect === "now")}${courseChoice("c:collect:later", "아직 입금 없음", "미수 원금을 다음 기록에 남김", state.collect === "later")}</div>` : "<p>모든 집의 원금은 수납됐어요. 이 경로에는 원금 체납이 없어요.</p>"}
-      <p>${state.receipt === "full" ? "모든 집이 납기 전에 냈으므로 이 자료에는 납부 지연에 따른 연체료가 없어요. 실제로 지연이 생긴 경우에는 해당 규약을 먼저 확인해요." : "연체료는 <strong>규약 확인 필요</strong>. 0원이라고 확정한 것이 아니에요. 기준·적용 기간·충당 순서를 확인하고 원금과 별도로 처리해요. 이번 입금 자료는 원금만 지정해 받은 예시예요."}</p>
-      ${courseTerms("overdue")}${courseButton("c:settle", "확인한 입금과 송금 반영하기", true)}`;
-      case 8:
-        return `<h2>전표에서 관리비까지 이어졌어요.</h2>${moneyRows([["예금", summary.cash], ["미수관리비 원금", summary.receivable], ["퇴직급여충당부채", summary.balances.퇴직급여충당부채], ["관리비수익", summary.revenue], ["관리비용", summary.expenses]])}
-      <p>자산 ${won(summary.assets)} = 부채 ${won(summary.liabilities)} + 순자산 ${won(summary.equity)}. 받을 원금은 지우지 않았고, 퇴직급여 의무도 예금과 따로 남겼어요.</p>
-      <p>월별 재무제표에는 재무상태표·운영성과표·이익잉여금처분계산서(또는 결손금처리계산서)·주석이 있어요. 이 화면은 앞의 두 표를 이해하기 위한 요약이며 실제 재무제표 전체를 작성한 것은 아니에요.</p>
-      <p class="fine">11월은 입력 잠금, 12월 후속 거래는 기록 중이에요. 이미 마감한 전표를 몰래 고치지 않고 필요한 결재·감사 통지를 거쳐 정정해요. ${state.receipt === "full" ? "이 경로는 열 집 모두 납기 내 완납이라 남은 미수관리비가 없어요." : "연체료 검토는 남아 있어 원금 수납만으로 모두 완납됐다고 표시하지 않아요."}</p>`;
+      if (!state.inspected && state.usedVisits < state.crewLeaves) {
+        list.push(action("visit:yard", "visit", "yard", "현장 확인", "방문 1회 · 추가 청소가 필요한지 확인해요."));
+      }
+      if (state.inspected && !state.extraPromised && !state.assessed) {
+        list.push(action("promise:yard", "promise", "yard", "추가 청소 약속", "방문 1회 · 비용과 미지급금 40만원. 약속 뒤에는 지급해야 해요."));
+      }
+    }
+    if (state.salaryReady && !state.salaryPaid && summary.cash >= summary.salary.net) {
+      list.push(action("settle:worker", "settle", "worker", "확정 월급 지급", "실수령 전액을 지급해도 직원 공제와 사용자 보험 의무는 남아요."));
+    }
+    if (state.extraPromised && !state.extraPaid && summary.cash - summary.payrollReserved >= 400000) {
+      list.push(action("settle:yard", "settle", "yard", "40만원 지급", "같은 청소의 미지급금을 갚아요. 비용은 다시 늘지 않아요."));
+    }
+    if (state.salaryPaid && !state.assessed) {
+      list.push(action("issue:month", "issue", "mailbox", "이번 달 고지", "보내면 이번 달 비용이 확정되어 추가 약속은 할 수 없어요. 현금은 늘지 않아요."));
+    }
+    if (state.assessed && !state.reconciled) {
+      list.push(action("reconcile:month", "reconcile", "bank", "통장과 장부 대조", "실제 입출금과 전표를 맞춰요. 남은 미수는 지우지 않아요."));
+    }
+    list.push(action("close:month", "close", "manager", "이번 달 마감", "남은 약속과 지급 준비액을 그대로 안고 이번 판을 끝내요."));
+    return list;
+  }
+  function endingCause(state) {
+    const summary = runSummary(state);
+    if (!state.cleaningPaid)
+      return "순옥 씨의 지난달 청소대금을 지급하지 못했어요.";
+    if (!state.salaryPaid)
+      return "가람 씨의 월급을 지급하지 못했어요. 급여 자료를 받을 방문을 남겨야 해요.";
+    if (state.extraPromised && !state.extraPaid)
+      return "추가 청소를 약속했지만 지급할 돈을 마련하지 못했어요. 미수는 통장의 돈이 아니에요.";
+    if (summary.available < 0)
+      return "직원 공제와 사용자 보험에 남겨 둘 돈이 부족해요. 실수령만이 전체 인건비는 아니에요.";
+    if (!state.assessed)
+      return "이번 달 발생한 비용을 아직 고지하지 않았어요.";
+    if (!state.reconciled)
+      return "통장 입출금과 전표를 대조하지 않았어요.";
+    return "";
+  }
+  function finishRun(state) {
+    const cause = endingCause(state);
+    return {
+      ...state,
+      cause,
+      outcome: cause ? "lost" : "won",
+      ledger: cause ? state.ledger : closePeriod(state.ledger, "2026-12")
+    };
+  }
+  function runTransition(state, id) {
+    const selected = runActions(state).find((item) => item.id === id);
+    if (!selected)
+      return state;
+    if (id === "pause")
+      return { ...state, paused: !state.paused };
+    let next = { ...state, events: [...state.events] };
+    let text = "";
+    switch (id) {
+      case "wait":
+        next.visits = Math.max(0, state.visits - 1);
+        next.usedVisits++;
+        text = "한 번의 방문이 지나갔어요. 기다리는 사람의 일은 그대로 남아요.";
+        if (!next.visits) {
+          next = finishRun(next);
+          text = next.cause || "12월을 마쳤어요. 남은 미수와 기관 지급 준비액은 같은 장부에 보존했어요.";
+        }
+        break;
+      case "settle:cleaner":
+        next.ledger = recordRunEvent(state, {
+          id: "prior-clean",
+          kind: "출금",
+          evidence: "지난달 청소 검수서·미지급 내역·은행 이체확인서",
+          description: "지난달 청소대금 지급",
+          debit: [["미지급금", 1e5]],
+          credit: [["예금", 1e5]]
+        });
+        next.cleaningPaid = true;
+        next.phase = "two-requests";
+        text = "순옥 씨가 대금을 받고 돌아가요. 지난달 청소비를 이번 달 비용으로 다시 잡지 않았어요.";
+        break;
+      case "visit:worker":
+        next.salaryReady = true;
+        text = state.attendance === "LEAVE" ? "가람 씨의 승인된 연차 기록이 도착했어요. 연차는 유급이고, 임의로 결근으로 바꿀 수 없어요." : "가람 씨의 확인된 결근·주휴 자료가 도착했어요. 이 근로조건의 확정 공제만 적용해요.";
+        break;
+      case "visit:resident":
+        next.ledger = recordRunEvent(state, {
+          id: "prior-receipt",
+          kind: "입금",
+          evidence: "102호의 지난달 원금 지정 은행 입금내역",
+          description: "지난달 미수 원금 수납",
+          debit: [["예금", 300000]],
+          credit: [["미수관리비", 300000]]
+        });
+        next.collected = true;
+        text = "102호가 지난달 30만원을 냈어요. 통장은 늘고 미수만 줄었어요. 새 수익은 아니에요.";
+        break;
+      case "visit:yard":
+        next.inspected = true;
+        text = "마당의 낙엽을 확인했어요. 추가 청소는 40만원이에요. 약속하기 전에 남겨 둘 돈을 보세요.";
+        break;
+      case "promise:yard":
+        next.ledger = recordRunEvent(state, {
+          id: "extra-clean",
+          kind: "대체",
+          evidence: "현장 확인·추가 청소 승인·완료 검수서",
+          description: "추가 청소 완료와 미지급금 인식",
+          debit: [["청소비", 400000]],
+          credit: [["미지급금", 400000]]
+        });
+        next.extraPromised = true;
+        text = "마당 청소를 마쳤어요. 40만원을 지급할 의무가 남았어요. 이번 약속은 지울 수 없어요.";
+        break;
+      case "settle:worker":
+        next.ledger = payRunSalary(state);
+        next.salaryPaid = true;
+        next.phase = "payroll-promise";
+        text = "가람 씨에게 월급이 도착했어요. 공제한 돈과 사용자 보험은 아직 기관에 낼 의무로 남아요.";
+        break;
+      case "settle:yard":
+        next.ledger = recordRunEvent(state, {
+          id: "extra-payment",
+          kind: "출금",
+          evidence: "추가 청소 원전표·은행 이체확인서",
+          description: "추가 청소대금 지급",
+          debit: [["미지급금", 400000]],
+          credit: [["예금", 400000]]
+        });
+        next.extraPaid = true;
+        text = "추가 청소대금까지 지급했어요. 같은 청소비를 두 번 부과하지 않아요.";
+        break;
+      case "issue:month": {
+        const amount = ledgerSummary(state.ledger).expenses;
+        next.ledger = recordRunEvent(state, {
+          id: "assessment",
+          kind: "대체",
+          evidence: "당월 비용 전표·동일 면적 열 세대 가상 규약·확정 고지서",
+          description: "당월 비용 관리비 부과",
+          debit: [["미수관리비", amount]],
+          credit: [["관리비수익", amount]]
+        });
+        next.assessedAmount = amount;
+        next.assessed = true;
+        next.phase = "handover";
+        text = "열 집에 고지서를 보냈어요. 이번 달 비용은 확정됐고 추가 작업은 다음 달에 해요. 아직 통장 잔액은 그대로예요.";
+        break;
+      }
+      case "reconcile:month":
+        next.reconciled = true;
+        text = "통장 입출금과 전표를 맞췄어요. 지금 못 받은 돈과 다음에 낼 돈은 장부에 남아요.";
+        break;
+      case "close:month":
+        next = finishRun(next);
+        text = next.cause || "12월을 마쳤어요. 직원 월급과 약속을 지키고, 남은 돈의 주인도 잊지 않았어요.";
+        break;
       default:
-        throw new RangeError("Unknown voucher scene");
+        throw new RangeError("Unknown run action");
+    }
+    if (selected.type === "visit" || selected.type === "promise") {
+      next.visits--;
+      next.usedVisits++;
+    }
+    if (next.outcome === "playing" && next.ledger !== state.ledger)
+      next.reconciled = false;
+    next.lastEvent = { actor: selected.actor, kind: selected.type, text, actionId: id };
+    next.events.push({ ...next.lastEvent, visit: next.usedVisits });
+    return next;
+  }
+  var runRules = {
+    env: runEnvironment,
+    init: initialRun,
+    status: (state) => state.outcome,
+    actions: runActions,
+    apply(state, selected) {
+      Object.assign(state, runTransition(state, selected.id));
+    },
+    phase: (state) => state.phase,
+    progress: (state) => state.outcome === "won" ? 1 : [state.cleaningPaid, state.salaryReady, state.salaryPaid, state.assessed, state.reconciled].filter(Boolean).length / 6,
+    tags(state, selected) {
+      switch (selected.id) {
+        case "visit:resident":
+          return ["K4:follow"];
+        case "issue:month":
+          return ["K1:follow", "K4:follow"];
+        case "settle:worker":
+          return ["K6:follow"];
+        case "settle:cleaner":
+        case "settle:yard":
+          return ["K7:follow"];
+        case "reconcile:month":
+          return ["K8:follow"];
+        case "promise:yard":
+          if (runSummary(state).available >= 400000)
+            return ["K6:follow"];
+          return state.usedVisits + 1 >= state.residentLeaves || state.visits <= 1 ? ["K6:violate"] : [];
+        case "close:month":
+          return runSummary(state).available < 0 ? ["K6:violate", "K8:violate"] : [endingCause(state) ? "K8:violate" : "K8:follow"];
+        default:
+          return [];
+      }
+    }
+  };
+
+  // src/run-headless.js
+  window.GAME_RULES = runRules;
+})();
+</script>
+<script>(() => {
+  // src/pixel-world.js
+  var WORLD_WIDTH = 320;
+  var WORLD_HEIGHT = 400;
+  var ROOMS = Object.freeze(Array.from({ length: 10 }, (_, index) => Object.freeze({
+    index,
+    home: `${Math.floor(index / 2) + 1}0${index % 2 + 1}`,
+    x: index % 2 ? 174 : 24,
+    y: 284 - Math.floor(index / 2) * 58,
+    w: 122,
+    h: 52
+  })));
+  var SPRITES = {
+    sofa: ["..aaaaaaaaaa..", ".abbbbbbbbbba.", ".abbbbabbbbba.", "aabbbbabbbbaa", "acccccccccccca", "acccccccccccca", ".aaaaaaaaaaaa.", "..dd......dd.."],
+    bed: ["aa............", "abbbbbaaaaaaa.", "abbbbcfffffffa", "addddcfffffffa", "addddcfffffffa", "aaaaaaaaaaaaaa", ".dd........dd."],
+    desk: ["....aaaaaa....", "....abbbba....", "....abbbba....", "......aa......", "cccccccccccccc", ".dd........dd.", ".dd........dd.", ".dd........dd."],
+    shelf: ["aaaaaaaaaa", "abbbcdddba", "abbbcdddba", "aaaaaaaaaa", "addbbccdda", "addbbccdda", "aaaaaaaaaa", ".aa....aa."],
+    kitchen: ["..aa.....aa...", "..ab.....ab...", "cccccccccccccc", "addddaddddddda", "adeedadffeeeda", "addddaddddddda", "aaaaaaaaaaaaaa", ".aa........aa."],
+    piano: ["aaaaaaaaaaaaaa", "abbbbbbbbbbbba", "abbbbbbbbbbbba", "acccccccccccca", "adadadadadadda", "aaaaaaaaaaaaaa", ".aa........aa.", ".aa........aa."],
+    easel: ["...aaaaaaa...", "...abbbbba...", "...abccba....", "...abcccba...", "...aaaaaaa...", "..aaaaaaaaa..", "...aa...aa...", "..aa.....aa.."],
+    table: ["...eeee....", "...ebbe....", "aaaaaaaaaaa", "accccccccca", ".aa.....aa.", ".aa.....aa."],
+    plant: ["...b....", ".bbb..b.", "..bbbbb.", "....bb..", ".bb.b...", "..bbb...", "...aa...", "..aaaa..", "..acaa..", "...aa..."],
+    cat: ["a...a...", "ababa...", "abbbb...", ".aaaa..a", ".aaaaaaa", "..a..a.."]
+  };
+  var DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
+  var HOMES = [
+    ["#d4c6a4", "#b78058", "#bd6357", "sofa", "shelf"],
+    ["#b7ccbd", "#aa855c", "#548e83", "kitchen", "table"],
+    ["#c2c5d9", "#b38c70", "#8276a4", "bed", "desk"],
+    ["#dfc4ac", "#bd8a61", "#ce9151", "piano", "shelf"],
+    ["#b7cbd3", "#9c8270", "#568fa4", "desk", "sofa"],
+    ["#d8c9b1", "#b78962", "#b66645", "sofa", "kitchen"],
+    ["#cad0ab", "#a38661", "#789452", "easel", "table"],
+    ["#d7bfc5", "#b48b77", "#b76586", "bed", "shelf"],
+    ["#bad1cc", "#9f8568", "#4e938b", "kitchen", "desk"],
+    ["#dcd0b0", "#b28b5b", "#b69646", "piano", "bed"]
+  ];
+  var SEASONS = [
+    { sky: "#acd8de", distant: "#8cbdc6", leaf: "#628c59", light: "#91b965", flower: "#f5c1a3" },
+    { sky: "#b6d5d8", distant: "#97babb", leaf: "#577e53", light: "#91ac61", flower: "#f4dd9c" },
+    { sky: "#d8c5b6", distant: "#b2a9b4", leaf: "#a57a4a", light: "#d2ab68", flower: "#efc391" }
+  ];
+  function tint(hex, amount) {
+    const rgb = hex.slice(1).match(/../g).map((value) => Math.max(0, Math.min(255, parseInt(value, 16) + amount)));
+    return `rgb(${rgb.join(",")})`;
+  }
+  function sprite(rect, name, options) {
+    const { x, y, palette, scale = 2 } = options;
+    SPRITES[name].forEach((row, dy) => [...row].forEach((cell, dx) => {
+      if (cell !== ".")
+        rect(x + dx * scale, y + dy * scale, scale, scale, palette[cell]);
+    }));
+  }
+  function drawResident(rect, position, clothes) {
+    const { x, y, variant = 0, blink = false } = position;
+    const hair = ["#504039", "#866044", "#363c4c"][variant % 3];
+    const skin = ["#edbd8c", "#d89970", "#bf825f"][variant % 3];
+    rect(x + 2, y, 6, 2, hair);
+    rect(x + 1, y + 2, 8, 5, hair);
+    rect(x + 2, y + 3, 6, 5, skin);
+    rect(x + 6, y + 4, blink ? 2 : 1, 1, "#343d49");
+    rect(x + 2, y + 8, 6, 6, clothes);
+    rect(x, y + 9, 2, 4, skin);
+    rect(x + 8, y + 9, 2, 4, skin);
+    rect(x + 3, y + 8, 2, 2, "#f5e4bf");
+    rect(x + 2, y + 14, 2, 3, "#414553");
+    rect(x + 6, y + 14, 2, 3, "#414553");
+    rect(x + 1, y + 17, 3, 1, hair);
+    rect(x + 6, y + 17, 4, 1, hair);
+  }
+  function room(rect, area, state) {
+    const { x, y, w, h, index, home } = area;
+    const [wall, wood, accent, left, right] = HOMES[index];
+    const power = state.power[index];
+    const brightness = Math.round(power / 700 * 34) - 18;
+    const palette = { a: "#625344", b: "#f4e7c7", c: accent, d: wood, e: "#5d8c85", f: accent };
+    rect(x, y, w, h, tint(wall, brightness));
+    for (let dx = 4;dx < w; dx += 9) {
+      rect(x + dx, y + 4, 1, 30, tint(wall, brightness - 9));
+      rect(x + dx + 2, y + 17, 1, 1, tint(wall, brightness + 12));
+    }
+    rect(x, y + 35, w, 2, "#8d7763");
+    rect(x, y + 37, w, 15, wood);
+    for (let dy = 40;dy < 52; dy += 5) {
+      rect(x, y + dy, w, 1, tint(wood, -15));
+      for (let dx = dy % 2 * 9 + 8;dx < w; dx += 22)
+        rect(x + dx, y + dy - 3, 1, 3, tint(wood, -15));
+    }
+    rect(x + 8, y + 10, 25, 23, "#655b54");
+    rect(x + 10, y + 12, 21, 19, "#c2e2dc");
+    rect(x + 11, y + 13, 8, 7, SEASONS[state.month].sky);
+    rect(x + 12, y + 24, 18, 6, SEASONS[state.month].distant);
+    rect(x + 20, y + 11, 2, 21, "#f4e7c7");
+    rect(x + 9, y + 21, 23, 2, "#f4e7c7");
+    rect(x + 5, y + 9, 4, 24, accent);
+    rect(x + 32, y + 9, 4, 24, accent);
+    rect(x + 4, y + 8, 33, 2, "#74604d");
+    rect(x + 7, y + 33, 29, 2, "#f4e7c7");
+    rect(x + 43, y + 41, 37, 8, tint(accent, 15));
+    rect(x + 46, y + 43, 31, 4, tint(accent, 40));
+    sprite(rect, left, { x: x + 40, y: y + 25, palette });
+    sprite(rect, right, { x: x + 87, y: y + 26, palette });
+    sprite(rect, "plant", { x: x + 8, y: y + 34, scale: 1, palette: { a: "#b47050", b: "#5d8752", c: "#dfab72" } });
+    rect(x + 81, y + 9, 13, 11, "#79634d");
+    rect(x + 83, y + 11, 9, 7, "#f3dfb0");
+    rect(x + 84, y + 14, 3 + index % 4, 3, accent);
+    rect(x + 62, y + 2, 1, 6, "#6d6155");
+    if (power > 0) {
+      rect(x + 56, y + 12, 13, 2, tint("#e0c68b", Math.round(power / 25)));
+      rect(x + 59, y + 14, 7, 1, "#efdcb0");
+    }
+    rect(x + 58, y + 8, 9, 3, power ? "#f7d988" : "#8f9589");
+    rect(x + 56, y + 11, 13, 2, power ? "#fff0b0" : "#a4aa9b");
+    rect(x + 101, y + 7, 15, 7, "#ede6ce");
+    rect(x + 103, y + 11, 11, 1, "#7c938d");
+    if (power >= 300) {
+      rect(x + 104, y + 16, 1, 4, "#e1efe0");
+      rect(x + 110, y + 15, 1, 5, "#e1efe0");
+      rect(x + 114, y + 9, 1, 1, "#77aa65");
+    }
+    const frame = state.visualFrame || 0;
+    const shift = frame && index % 3 === 0 ? Math.floor((frame + index) % 6 / 3) : 0;
+    if (!state.hiddenResidents?.includes(index))
+      drawResident(rect, { x: x + 71 + shift, y: y + 31, variant: index, blink: frame > 0 && (frame + index) % 8 === 0 }, accent);
+    if (index === 2 || index === 7)
+      sprite(rect, "cat", { x: x + 21, y: y + 43, scale: 1, palette: { a: "#625344", b: "#f5d3a2" } });
+    rect(x + 2, y + 2, 15, 7, "#4d5255");
+    [...home].forEach((digit, place) => [...DIGITS[Number(digit)]].forEach((bit, pixel) => {
+      if (bit === "1")
+        rect(x + 4 + place * 4 + pixel % 3, y + 3 + Math.floor(pixel / 3), 1, 1, "#fff0ce");
+    }));
+    if (state.selected === index) {
+      rect(x, y, w, 2, "#ffe39a");
+      rect(x, y + h - 2, w, 2, "#ffe39a");
+      rect(x, y, 2, h, "#ffe39a");
+      rect(x + w - 2, y, 2, h, "#ffe39a");
     }
   }
+  function drawApartment(canvas, state) {
+    canvas.width = WORLD_WIDTH;
+    canvas.height = WORLD_HEIGHT;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    const rect = (x, y, w, h, color) => {
+      context.fillStyle = color;
+      context.fillRect(x, y, w, h);
+    };
+    const season = SEASONS[state.month];
+    rect(0, 0, 320, 400, season.sky);
+    rect(260, 14, 18, 18, "#f8e4b4");
+    rect(257, 17, 24, 12, "#f8e4b4");
+    [[14, 17], [195, 12], [288, 60]].forEach(([x, y]) => {
+      rect(x, y + 4, 24, 5, "#e8eee1");
+      rect(x + 5, y, 13, 5, "#e8eee1");
+    });
+    for (let i = 0;i < 8; i++) {
+      const x = i * 44 - 6, y = 214 + i % 3 * 21;
+      rect(x, y, 34, 139, season.distant);
+      for (let row = y + 7;row < 350; row += 15)
+        for (let col = x + 5;col < x + 30; col += 10)
+          rect(col, row, 4, 7, tint(season.distant, 12));
+    }
+    rect(0, 353, 320, 30, "#9caa80");
+    rect(0, 382, 320, 18, "#c9bda4");
+    rect(0, 383, 320, 2, "#e7d8ba");
+    rect(0, 397, 320, 3, "#8b8d81");
+    for (let x = 8;x < 320; x += 29)
+      rect(x, 386, 1, 10, "#aca58f");
+    rect(20, 44, 282, 297, "#665a53");
+    rect(18, 46, 6, 296, "#b99779");
+    rect(296, 46, 6, 296, "#b99779");
+    rect(148, 49, 24, 288, "#7d817b");
+    for (let floor = 0;floor < 5; floor++) {
+      const y = 52 + floor * 58;
+      rect(151, y + 9, 18, 39, "#505c61");
+      rect(153, y + 12, 14, 35, "#b0bdb7");
+      rect(159, y + 12, 2, 35, "#748b8a");
+      rect(155, y + 14, 2, 26, "#d5dbcd");
+      rect(156, y + 4, 8, 4, "#465755");
+      rect(158, y + 5, 4, 1, "#f0cf7c");
+      rect(169, y + 26, 2, 3, "#eddcaa");
+      rect(22, y + 52, 276, 4, "#dbc4a2");
+      rect(22, y + 56, 276, 2, "#8d7864");
+    }
+    ROOMS.forEach((area) => room(rect, area, state));
+    rect(15, 40, 290, 7, "#714d47");
+    rect(20, 35, 280, 5, "#b36d55");
+    for (let x = 24;x < 298; x += 12)
+      rect(x, 36, 8, 1, "#df9c72");
+    rect(34, 23, 19, 12, "#9d8272");
+    rect(32, 21, 23, 3, "#d3b59a");
+    rect(220, 23, 42, 11, "#e8dac0");
+    for (let x = 224;x < 260; x += 5)
+      rect(x, 26, 2, 5, "#a79986");
+    rect(78, 24, 98, 1, "#6d6856");
+    ["#e9dbbb", "#c77562", "#7395a0", "#d9b568"].forEach((color, i) => {
+      rect(81 + i * 23, 25, 14, 8 + i % 2 * 3, color);
+      rect(85 + i * 23, 24, 2, 2, "#655747");
+    });
+    rect(23, 342, 274, 33, "#c9ac85");
+    rect(23, 373, 274, 4, "#7f7260");
+    rect(139, 342, 42, 33, "#6b6258");
+    rect(143, 345, 34, 28, "#a9c8c0");
+    rect(159, 345, 2, 29, "#e6d4ad");
+    rect(154, 358, 2, 4, "#6d7467");
+    rect(164, 358, 2, 4, "#6d7467");
+    rect(135, 375, 50, 3, "#e8d6b4");
+    rect(131, 378, 58, 3, "#a2947e");
+    rect(39, 349, 32, 17, "#866b53");
+    for (let i = 0;i < 10; i++) {
+      const x = 41 + i % 5 * 6, y = 351 + Math.floor(i / 5) * 7;
+      rect(x, y, 4, 5, "#d4b688");
+      rect(x, y + 1, 4, 1, "#6c6556");
+      if (state.late && i === 1)
+        rect(x + 1, y + 2, 3, 3, "#f5e6be");
+    }
+    if (!state.hideCaretaker)
+      drawResident(rect, { x: state.phase === "feedback" ? 124 : 192, y: 360, variant: 1 }, "#6e8889");
+    rect(224, 361, 41, 3, "#846147");
+    rect(227, 365, 35, 3, "#a77c50");
+    rect(230, 368, 2, 8, "#675e50");
+    rect(258, 368, 2, 8, "#675e50");
+    [7, 303].forEach((x) => {
+      rect(x + 4, 339, 4, 39, "#876e50");
+      rect(x - 4, 334, 20, 20, season.leaf);
+      rect(x, 327, 12, 33, season.leaf);
+      rect(x - 1, 331, 13, 13, season.light);
+      rect(x + 3, 328, 5, 5, season.light);
+    });
+    [30, 80, 274].forEach((x) => {
+      rect(x, 377, 18, 5, "#a77959");
+      rect(x + 2, 370, 14, 7, season.leaf);
+      for (let i = 0;i < 3; i++) {
+        rect(x + 3 + i * 5, 368 + i % 2 * 2, 3, 3, season.flower);
+      }
+    });
+    if (state.phase === "ended")
+      for (let x = 100;x < 222; x += 12)
+        rect(x, 346, 6, 4, x % 24 ? "#db9674" : "#f4d78f");
+    if (state.paused) {
+      rect(152, 20, 4, 10, "#555c5c");
+      rect(160, 20, 4, 10, "#555c5c");
+    }
+  }
+
+  // src/run-world.js
+  var RUN_PLACES = {
+    cleaner: { x: 24, y: 77, name: "순옥 씨", detail: "지난달 청소" },
+    worker: { x: 76, y: 48, name: "가람 씨", detail: "12월 월급" },
+    resident: { x: 76, y: 77, name: "102호", detail: "지난달 미납" },
+    yard: { x: 75, y: 93, name: "마당", detail: "추가 청소" },
+    mailbox: { x: 25, y: 92, name: "우편함", detail: "이번 달 고지" },
+    bank: { x: 24, y: 48, name: "관리실 통장", detail: "입출금 대조" },
+    manager: { x: 50, y: 34, name: "관리소장", detail: "이번 달 마감" }
+  };
+  function paintRunWorld(canvas, view) {
+    const { state, frame, position } = view;
+    const departed = state.collected || state.usedVisits >= state.residentLeaves;
+    drawApartment(canvas, {
+      month: 0,
+      power: Array(10).fill(state.outcome === "lost" ? 100 : 260),
+      selected: state.lastEvent.actor === "resident" ? 1 : state.lastEvent.actor === "worker" ? 5 : -1,
+      phase: state.outcome === "won" ? "ended" : "working",
+      paused: state.paused,
+      visualFrame: frame,
+      late: state.assessed,
+      hideCaretaker: true,
+      hiddenResidents: [state.cleaningPaid ? 0 : -1, state.salaryPaid ? 5 : -1, departed ? 1 : -1]
+    });
+    const ctx = canvas.getContext("2d");
+    const rect = (x, y, w, h, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), w, h);
+    };
+    if (!state.extraPromised) {
+      for (let i = 0;i < 11; i++)
+        rect(212 + i * 5, 379 + i % 3 * 3, 3, 2, "#a64f35");
+    }
+    if (state.assessed) {
+      for (let i = 0;i < 10; i++)
+        rect(41 + i % 5 * 6, 353 + Math.floor(i / 5) * 7, 3, 2, "#fffdf7");
+    }
+    if (state.cleaningPaid)
+      drawResident(rect, { x: 18, y: 358, variant: 0 }, "#bd6357");
+    if (state.salaryPaid)
+      drawResident(rect, { x: 279, y: 358, variant: 5 }, "#b66645");
+    if (departed)
+      drawResident(rect, { x: 300, y: 375, variant: 1 }, "#548e83");
+    drawResident(rect, { x: position.x, y: position.y, variant: 2, blink: frame % 8 === 0 }, "#294e40");
+    rect(position.x - 2, position.y - 6, 14, 3, "#fff0b0");
+  }
+
+  // src/vouchers.js
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  var asset = ["자산", "유동자산", "당좌자산"];
+  var labor = ["관리비용", "공용관리비", "일반관리비", "인건비"];
+  var ACCOUNT_METADATA = freeze(Object.fromEntries([
+    ["현금", "assets", asset, "관리실에 실제로 보관한 현금"],
+    ["예금", "assets", asset, "은행 통장에 있는 돈"],
+    ["미수관리비", "assets", asset, "이미 고지했지만 아직 받지 못한 관리비"],
+    ["미부과관리비", "assets", asset, "발생했지만 아직 고지하지 않은 관리비의 별도 점검 항목"],
+    ["미지급금", "liabilities", ["부채", "유동부채"], "확정된 거래대금 중 아직 지급하지 않은 돈"],
+    ["미지급비용", "liabilities", ["부채", "유동부채"], "이번 기간에 발생했지만 아직 지급하지 않은 비용"],
+    ["예수금", "liabilities", ["부채", "유동부채"], "급여에서 공제해 기관 등에 대신 낼 돈"],
+    ["퇴직급여충당부채", "liabilities", ["부채", "비유동부채"], "앞으로 지급할 퇴직급여에 대해 쌓아 둔 의무"],
+    ["전기이월이익잉여금", "equity", ["순자산", "미처분이익잉여금"], "이전 기간에서 넘어온 잉여금; 별지 3의 이월 항목"],
+    ["관리비수익", "revenue", ["관리수익"], "고지를 통해 부과한 관리비"],
+    ["연체료수입", "revenue", ["관리외수익", "공동기여수익"], "규약으로 확인한 연체료; 이 예제는 실제 수납 때 인식"],
+    ["일반사무용품비", "expenses", ["관리비용", "공용관리비", "일반관리비", "제사무비"], "관리사무소에서 쓰는 사무용품 비용"],
+    ["청소비", "expenses", ["관리비용", "공용관리비"], "단지 청소에 발생한 비용"],
+    ["급여", "expenses", labor, "관리사무소 직원의 급여 비용"],
+    ["제수당", "expenses", labor, "관리사무소 직원의 수당 비용"],
+    ["국민연금", "expenses", labor, "국민연금의 사용자 부담 비용"],
+    ["건강보험료", "expenses", labor, "건강보험의 사용자 부담 비용"],
+    ["고용보험료", "expenses", labor, "고용보험의 사용자 부담 비용"],
+    ["산재보험료", "expenses", labor, "산재보험의 사용자 부담 비용"],
+    ["퇴직금", "expenses", labor, "이번 기간에 인식하는 퇴직급여 비용"]
+  ].map(([label, category, parents, meaning]) => [label, {
+    label,
+    category,
+    meaning,
+    hierarchy: [...parents, label],
+    normalSide: category === "assets" || category === "expenses" ? "debit" : "credit"
+  }])));
+
+  class VoucherError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.name = "VoucherError";
+      this.code = code;
+    }
+  }
+  function requireValue(condition, code, message) {
+    if (!condition)
+      throw new VoucherError(code, message);
+  }
+  function add(a, b) {
+    const result = a + b;
+    requireValue(Number.isSafeInteger(result), "UNSAFE_TOTAL", "합계가 안전한 정수 범위를 넘어요.");
+    return result;
+  }
+  function ledgerSummary(ledger) {
+    const balances = Object.fromEntries(Object.keys(ACCOUNT_METADATA).map((account) => [account, 0]));
+    for (const [account, amount] of Object.entries(ledger.opening))
+      balances[account] = amount;
+    for (const voucher of ledger.vouchers) {
+      for (const side of ["debit", "credit"]) {
+        for (const { account, amount } of voucher[side]) {
+          const sign = ACCOUNT_METADATA[account].normalSide === side ? 1 : -1;
+          balances[account] = add(balances[account], sign * amount);
+        }
+      }
+    }
+    const totals = { assets: 0, liabilities: 0, equity: 0, revenue: 0, expenses: 0 };
+    for (const [account, balance] of Object.entries(balances)) {
+      const { category } = ACCOUNT_METADATA[account];
+      totals[category] = add(totals[category], balance);
+    }
+    const netIncome = add(totals.revenue, -totals.expenses);
+    const openingEquity = totals.equity;
+    totals.equity = add(openingEquity, netIncome);
+    const right = add(totals.liabilities, totals.equity);
+    return {
+      balances,
+      ...totals,
+      openingEquity,
+      netIncome,
+      cash: add(balances.현금, balances.예금),
+      receivable: balances.미수관리비,
+      unbilled: balances.미부과관리비,
+      equation: { assets: totals.assets, liabilitiesAndEquity: right, balanced: totals.assets === right }
+    };
+  }
+  var VOUCHER_SAMPLES = freeze([
+    [
+      "J01",
+      "2026-11-02",
+      "출금",
+      "소모품 인수서·은행 이체확인서",
+      "사무실 소모품 인수 및 지급",
+      [["일반사무용품비", 50000]],
+      [["예금", 50000]]
+    ],
+    [
+      "J02",
+      "2026-11-20",
+      "대체",
+      "청소 검수서·확정 청구서",
+      "당월 청소 완료, 대금 미지급",
+      [["청소비", 1e5]],
+      [["미지급금", 1e5]]
+    ],
+    [
+      "J03",
+      "2026-11-25",
+      "출금",
+      "근무기록·확정 급여대장·이체확인서",
+      "급여 지급 및 직원 공제 예수",
+      [["급여", 2000000], ["제수당", 200000]],
+      [["예금", 2020000], ["예수금", 180000]]
+    ],
+    [
+      "J04",
+      "2026-11-26",
+      "대체",
+      "사용자 부담 보험 확정 고지서",
+      "사용자 보험 비용, 미납",
+      [["국민연금", 45000], ["건강보험료", 30000], ["고용보험료", 15000], ["산재보험료", 1e4]],
+      [["미지급비용", 1e5]]
+    ],
+    [
+      "J05",
+      "2026-11-30",
+      "대체",
+      "월 퇴직 추계 전입 승인서",
+      "퇴직급여 비용과 의무 인식",
+      [["퇴직금", 1e5]],
+      [["퇴직급여충당부채", 1e5]]
+    ],
+    [
+      "J06",
+      "2026-11-30",
+      "대체",
+      "열 세대 확정 관리비 고지서",
+      "동일 면적 열 집에 각 255,000원 부과",
+      [["미수관리비", 2550000]],
+      [["관리비수익", 2550000]]
+    ],
+    [
+      "J07",
+      "2026-12-05",
+      "입금",
+      "아홉 세대 은행 입금내역",
+      "아홉 세대 원금 전액 수납",
+      [["예금", 2295000]],
+      [["미수관리비", 2295000]]
+    ],
+    [
+      "J08",
+      "2026-12-06",
+      "출금",
+      "청소업체 이체확인서",
+      "이미 인식한 청소 대금 결제",
+      [["미지급금", 1e5]],
+      [["예금", 1e5]]
+    ],
+    [
+      "J09",
+      "2026-12-10",
+      "출금",
+      "각 기관 실제 송금확인서 묶음",
+      "예수금과 사용자 보험 채무 결제",
+      [["예수금", 180000], ["미지급비용", 1e5]],
+      [["예금", 280000]]
+    ]
+  ].map(([id, date, kind, evidence, description, debit, credit]) => ({
+    id,
+    date,
+    period: date.slice(0, 7),
+    kind,
+    evidence,
+    description,
+    debit: debit.map(([account, amount]) => ({ account, amount })),
+    credit: credit.map(([account, amount]) => ({ account, amount }))
+  })));
 
   // src/payroll.js
   var PRESETS = {
@@ -1652,1059 +1750,201 @@ SOFTWARE.
       employerLines
     };
   }
-  function matches(actual, expected) {
-    if (expected === null || typeof expected !== "object")
-      return actual === expected;
-    return actual !== null && typeof actual === "object" && Object.keys(actual).length === Object.keys(expected).length && Object.keys(expected).every((key) => Object.hasOwn(actual, key) && matches(actual[key], expected[key]));
-  }
-  function settlePayroll(state, quote) {
-    const verified = payrollQuote(quote.presetId);
-    if (!matches(quote, verified) || state.presetId !== verified.presetId) {
-      throw new TypeError("Payroll documents and selected attendance must match completely");
-    }
-    for (const key of ["cash", "paid", "expense", "held", "employerPayable"]) {
-      if (!Number.isSafeInteger(state[key]) || state[key] < 0)
-        throw new RangeError(`Invalid ledger.${key}`);
-    }
-    if (state.paymentId !== null) {
-      if (state.paymentId !== quote.documentId || state.paid !== quote.net || state.expense !== quote.laborCost || state.held !== quote.deductions || state.employerPayable !== quote.employerTotal)
-        throw new RangeError("Conflicting salary payment");
-      return { ...state };
-    }
-    if (state.paid || state.expense || state.held || state.employerPayable) {
-      throw new RangeError("Use an unpaid single-event training ledger");
-    }
-    if (state.cash < quote.net)
-      throw new RangeError("Insufficient salary funds");
+
+  // src/run-finance.js
+  function runSummary(state) {
+    const summary = ledgerSummary(state.ledger);
+    const salary = payrollQuote(state.attendance);
+    const payrollReserved = state.salaryPaid ? summary.balances.예수금 + summary.balances.미지급비용 : salary.laborCost;
     return {
-      ...state,
-      cash: state.cash - quote.net,
-      paid: quote.net,
-      expense: quote.laborCost,
-      held: quote.deductions,
-      employerPayable: quote.employerTotal,
-      paymentId: quote.documentId
-    };
-  }
-  function yearEndQuote(outcome) {
-    const finalTax = { refund: 900000, additional: 1020000, zero: 960000 };
-    if (!Object.hasOwn(finalTax, outcome))
-      throw new RangeError("Unknown annual settlement document");
-    const prepaid = 960000;
-    const difference = finalTax[outcome] - prepaid;
-    return {
-      outcome,
-      incomeYear: 2026,
-      paymentMonth: "2027-02",
-      prepaid,
-      finalTax: finalTax[outcome],
-      difference,
-      netChange: prepaid - finalTax[outcome]
+      ...summary,
+      salary,
+      payrollReserved,
+      available: summary.cash - payrollReserved - summary.balances.미지급금
     };
   }
 
-  // src/payroll-stage.js
-  var PAYROLL_STEPS = ["근로계약", "근태 자료", "수당 내역", "보험 고지", "세금 자료", "월급 지급", "연말정산", "인건비 기록"];
-  var DOCUMENT_NAMES = { ABS: "결근형 급여 자료", LEAVE: "연차형 급여 자료" };
-  function initialPayrollStage() {
-    return {
-      step: 0,
-      presetId: "ABS",
-      quote: payrollQuote("ABS"),
-      focus: "holiday",
-      insuranceSide: "worker",
-      taxConfirmed: false,
-      payment: { presetId: "ABS", cash: 5000000, paid: 0, expense: 0, held: 0, employerPayable: 0, paymentId: null },
-      yearEnd: yearEndQuote("refund"),
-      yearEndRecorded: false,
-      notice: ""
-    };
-  }
-  function payrollStageActions(state) {
-    return [
-      ["a:confirm:0"],
-      ["a:preset:ABS", "a:preset:LEAVE", "a:confirm:1"],
-      ["a:focus:overtime", "a:focus:holiday", "a:focus:night", "a:confirm:2"],
-      ["a:insurance:worker", "a:insurance:employer", "a:confirm:3"],
-      ["a:tax-document", "a:confirm:4"],
-      ["a:pay"],
-      ["a:year-end:refund", "a:year-end:additional", "a:year-end:zero", "a:year-end:record"],
-      []
-    ][state.step];
-  }
-  function payrollStageTransition(state, action) {
-    if (!payrollStageActions(state).includes(action))
-      return state;
-    const [, kind, value] = action.split(":");
-    switch (kind) {
-      case "preset":
-        return {
-          ...state,
-          presetId: value,
-          quote: payrollQuote(value),
-          payment: { ...state.payment, presetId: value },
-          taxConfirmed: false,
-          notice: "대안 훈련 사건의 승인 자료 전체를 불러왔어요. 실제 직원의 근태를 고친 것이 아니에요. 지급·공제·실수령 미리보기도 함께 바뀌었어요."
-        };
-      case "focus":
-        return { ...state, focus: value, notice: "선택한 근로 구간의 원자료와 지급 줄을 펼쳤어요. 근무 기록과 확정 급여는 바꾸지 않았어요." };
-      case "insurance":
-        return { ...state, insuranceSide: value, notice: value === "worker" ? "직원 공제 자료를 열었어요. 사업주 부담은 직원 실수령에서 빼지 않아요." : "사업주 고지 자료를 열었어요. 이 비용은 급여와 별도로 더해요." };
-      case "tax-document":
-        return {
-          ...state,
-          taxConfirmed: true,
-          notice: `${DOCUMENT_NAMES[state.presetId]}의 근태·지급액·가족 조건과 원천징수 안내를 연결했어요.`
-        };
-      case "confirm":
-        if (state.step === 4 && !state.taxConfirmed)
-          return { ...state, notice: "지급 전에 이 사건의 제공 원천징수 안내를 연결해 주세요." };
-        return { ...state, step: state.step + 1, notice: "" };
-      case "pay":
-        return {
-          ...state,
-          step: 6,
-          payment: settlePayroll(state.payment, state.quote),
-          notice: `2026.12.31 가상 이체 기록: ${won(state.quote.net)} 지급. 공제액과 사업주 보험료의 기관 납부는 아직 별도 업무예요.`
-        };
-      case "year-end":
-        if (value === "record")
-          return {
-            ...state,
-            step: 7,
-            yearEndRecorded: true,
-            notice: "2026년 귀속 소득세 비교 결과를 2027년 2월분 급여 조정 기록에 남겼어요. 12월 월급을 다시 지급하지 않았어요."
-          };
-        return {
-          ...state,
-          yearEnd: yearEndQuote(value),
-          notice: "연간 공제자료 검토가 끝난 다른 가상 결과서를 불러왔어요. 2월 실수령의 소득세 조정분이 즉시 바뀌었어요."
-        };
-      default:
-        throw new RangeError("Unknown payroll stage action");
-    }
-  }
-  function payrollScene(state) {
-    const q = state.quote;
-    const w = q.wages;
-    const next = (label) => courseButton(`a:confirm:${state.step}`, label, true);
-    switch (state.step) {
-      case 0:
-        return `<h2>12월 월급 자료를 받아요.</h2>
-      <p class="voice">“계약서와 근태대장을 먼저 맞추고, 직원에게 보낼 돈을 확인해 주세요.”<span>느티나무 관리실 · 가상 급여 훈련 A</span></p>
-      ${documentNote("김가람 직원의 가상 근로계약", `<p>직접 고용 관리사무직, 일반 직장가입자·국내 거주자예요. 상시 8명인 사업장에서 주 40시간, 월~금 08:30–17:30 중 12:00–13:00은 휴게예요. 토요일은 무급휴무, 일요일은 유급주휴예요.</p>${moneyRows([["월 기본급", 3344000], ["확인된 통상시급", 16000]])}
-        <p>이 계약은 기본급만 통상임금에 들어가요. 월 환산 209시간은 주 40시간과 유급주휴 8시간을 반영한 계산 기준이지 이번 달 실제 출근시간이 아니에요.</p>`)}
-      <p>기본급에는 유급주휴·유급휴일분이 포함돼요. 별도 정기수당·상여·비과세는 없어요. 일반 근로시간제 사례이며 교대·감시단속 특례는 다루지 않아요.</p>
-      <p class="fine">2026-12-09에 확인한 규칙으로 구성한 가상 2026년 12월 연습이에요. 지급일 12월 31일은 연습 속 날짜예요. 같은 단지의 별도 업무 장부이며 원래 세 달 게임의 축소 금액과 합치지 않아요.</p>
-      ${courseTerms("base", "ordinary")}${next("계약 확인하고 근태 자료 열기")}`;
-      case 1:
-        return `<h2>두 사건의 승인 자료를 비교해요.</h2>
-      <p>같은 직원의 대안 훈련이에요. 실제 결근을 연차로 바꾸는 작업이 아니에요. 두 자료를 번갈아 불러와 급여와 잔여연차를 비교해 보세요.</p>
-      <div class="choices">${courseChoice("a:preset:ABS", "무급결근 자료", "12월 22일 결근 확인서", state.presetId === "ABS")}${courseChoice("a:preset:LEAVE", "유급연차 자료", "12월 22일 연차 승인서", state.presetId === "LEAVE")}</div>
-      ${documentNote(`${DOCUMENT_NAMES[q.presetId]} · 근태대장`, `<p>12월 22일: ${state.presetId === "ABS" ? "8시간 무급결근, 해당 주 유급주휴 미발생 확인" : "유급 연차 승인, 나머지 소정근로일 정상 근무"}<br>12월 29일: 두 사건 모두 승인된 유급 연차 1일.</p>
-        <p>가상 기초 연차 5일 → 사용 ${w.leaveUsed}일 → 남은 ${w.leaveRemaining}일. 연차 발생일수를 자동 계산한 값은 아니에요.</p>`)}
-      ${moneyRows([["기본급", w.base], ["결근 차감", -w.absence], ["해당 주 주휴 차감", -w.weeklyRest], ["유급 연차 차감", 0], ["수당 포함 지급총액", q.gross], ["제공 공제자료 합계", q.deductions], ["실수령 미리보기", q.net]])}
-      <p>무급결근 8시간과 미발생 주휴 8시간을 각각 통상시급으로 차감한다는 이 계약의 조건을 확인했어요. 완전월급제가 아니에요. 결근 하루면 누구나 이틀 치를 빼는 규칙이 아니에요.</p>
-      <p>12월 25일 유급 공휴일분은 유지해요. 승인 연차는 월급 차감도 추가 지급도 없고, 나머지 소정근로일을 근무한 이 사례에서는 주휴도 유지해요.</p>
-      ${courseTerms("attendance", "scheduled")}${next("이 사건으로 수당 근거 확인하기")}`;
-      case 2: {
-        const records = {
-          overtime: ["평일 연장 7시간", `<p>12월 15일 20:00–23:00은 3시간, 17일 18:00–22:00은 4시간이에요. 정규근무 종료 뒤 연장 시작 전까지는 자유로운 비근로시간이에요.</p><p>16,000원 × 7시간 × 1.5 = ${won(w.overtime)}. 실제 일·주 법정연장으로 확인한 시간이며 같은 시간을 두 번 세지 않아요. 당사자 합의가 있고 주 12시간 한도 안인 사례예요.</p>`],
-          holiday: ["휴일 실근로 9시간", `<p>12월 13일 일요일 13:00–24:00. 휴게 17:00–18:00과 21:00–22:00을 빼면 9시간이에요. 평일 연장과는 다른 주예요.</p>${moneyRows([["첫 8시간 · 16,000 × 8 × 1.5", w.holidayFirst], ["초과 1시간 · 16,000 × 1 × 2", w.holidayExtra]])}<p>기본급의 유급휴일분은 그대로 두고 실제 휴일근로 임금을 더해요. 초과 1시간에 평일연장 가산 0.5를 다시 붙이지 않아요. 토요일이라고 언제나 휴일은 아니에요.</p>`],
-          night: ["22시부터 다음 날 06시까지", `<p>13일 22:00–24:00의 2시간과 15일 22:00–23:00의 1시간, 합계 3시간이에요. 17일은 정확히 22:00에 끝나므로 야간 0시간이에요.</p><p>16,000원 × 3시간 × 0.5 = ${won(w.night)}. 연장·휴일 지급분에 야간 가산만 별도로 더해요. 휴일 첫 8시간 중 1시간과 초과 1시간에도 야간이 겹쳐요.</p>`]
-        };
-        return `<h2>시간을 나누면 수당이 보여요.</h2><p>세 원자료를 펼쳐 시간과 지급 줄을 맞춰 보세요. 이 화면은 승인된 근무 기록을 읽는 곳이에요.</p>
-        <div class="choices">${courseChoice("a:focus:overtime", "평일 연장", "15일·17일 기록", state.focus === "overtime")}${courseChoice("a:focus:holiday", "휴일 근로", "13일 · 8시간과 초과분", state.focus === "holiday")}${courseChoice("a:focus:night", "야간 겹침", "22시 경계 확인", state.focus === "night")}</div>
-        ${documentNote(...records[state.focus])}${moneyRows([["평일 연장", w.overtime], ["휴일 처음 8시간", w.holidayFirst], ["휴일 초과 1시간", w.holidayExtra], ["야간 추가만", w.night], ["근태 반영 지급총액", q.gross]])}
-        <p class="fine">법정 최저 가산을 적용한 예시예요. 더 유리한 약정이 있다면 별도로 확인해요.</p>${courseTerms("overtime", "ordinary")}${next("보험 고지와 부담자 나누기")}`;
-      }
-      case 3: {
-        const worker = state.insuranceSide === "worker";
-        const lines = worker ? q.workerLines.slice(0, 5) : q.employerLines;
-        return `<h2>누가 부담하는 돈인지 나눠요.</h2>
-        <p>아래는 <strong>가상 확정 공제·고지 자료</strong>예요. 실제 기관 발행 문서가 아니며, 두 사건 모두 공통 기준소득·보수월액 고지값을 사용해요.</p>
-        <div class="choices">${courseChoice("a:insurance:worker", "직원 자료", "월급에서 보관할 공제", worker)}${courseChoice("a:insurance:employer", "사업주 자료", "급여 외 별도 비용", !worker)}</div>
-        ${documentNote(worker ? "직원 보험 고지 + 급여공제확인서" : "사업주 부담 고지 샘플", moneyRows(lines.map((line) => [line.label, line.amount])))}
-        ${worker ? "<p>고용보험 직원 줄은 지급보수에 대한 급여공제확인서예요. 공단 월평균보수 고지의 직원분이라고 표시하지 않아요. 산재 공제는 0원이에요.</p>" : `<p>사업주 합계 ${won(q.employerTotal)}는 직원 공제가 아니에요. 고용보험은 월평균보수 3,500,000원 기준 제공액, 산재 28,000원은 별도 제공 고지액이에요. 사무직이라는 이유로 업종 요율을 추정하지 않아요.</p>`}
-        <details><summary>2026년 요율과 계산 기준 대조하기</summary>
-          <p>국민연금: 결정 기준소득월액 3,200,000원 × 총 9.5%, 직원·사업주 각 4.75% = 각 152,000원.</p>
-          <p>건강보험: 결정 보수월액 3,000,000원 × 총 7.19%, 각 3.595% = 각 107,850원. 이번 달 지급총액으로 기준액을 덮어쓰지 않아요.</p>
-          <p>장기요양: 2026년 율 0.9448%. 11월분 이후 비율은 0.9448 ÷ 7.19를 소수 넷째 자리로 반올림한 0.1314예요. 각 건강보험료 × 13.14%라는 관계와 최종 제공액 14,170원은 구별해요. 건강보험료에 0.9448%를 바로 곱하지 않아요.</p>
-          <p>고용보험: 실업급여 각 0.9%, 이 150명 미만 사업장의 사업주 전용 사업분 0.25%를 더하면 사업주 1.15%예요. 직원 지급보수와 공단 월평균보수는 다른 기준이에요.</p>
-        </details>
-        <p class="fine">요율 설명으로 금액의 끝수를 다시 만들지 않아요. 공제확인서·고지의 최종 제공액을 합산해요. 두 고용보험 자료를 합쳐 기관 완납액이나 정산차액을 확정하지 않아요.</p>
-        ${courseTerms("pension", "health", "employment", "accident")}${next("이 사건의 세금 안내 찾기")}`;
-      }
-      case 4:
-        return `<h2>급여 구간과 가족 조건을 맞춰요.</h2>
-      ${documentNote(`${DOCUMENT_NAMES[q.presetId]} · 원천징수 안내`, `<p>과세 대상 지급총액 ${won(q.gross)}. 본인 포함 가족 1명, 자녀 0명, 100% 선택. 상여·비과세·학자금·기타 조정 없음.</p>
-        <p>2026 간이세액표: ${won(q.taxBand[0])} 이상, ${won(q.taxBand[1])} 미만의 1명 칸이에요. ${q.presetId === "LEAVE" ? "정확히 3,760,000원이므로 이 구간의 시작값을 포함해요. 바로 전 구간이나 결근형 세액을 쓰지 않아요." : "3,504,000원은 이 구간 안에 있어요."}</p>
-        ${moneyRows(q.workerLines.slice(5).map((line) => [line.label, line.amount]))}`)}
-      <p>소득세는 급여 구간과 공제대상 가족 수로 간이세액표를 찾아 미리 떼는 세금이에요. 일정한 소득세율 하나를 월급에 곱하지 않아요.</p>
-      <p>지방소득세는 원천징수 소득세의 10%라는 관계를 확인해요. 여기의 최종 금액은 가상 특별징수 내역의 제공값이에요. 급여의 10%도, 보편적 절사 공식의 결과도 아니에요.</p>
-      ${courseButton("a:tax-document", state.taxConfirmed ? "연결된 안내 다시 대조하기" : "이 사건의 제공 안내 연결하기")}
-      <p class="course-result">자료 연결: ${state.taxConfirmed ? "완료" : "아직 확인 전"}</p>
-      <p class="fine">공식표 해당 칸을 옮긴 고정 샘플이에요. 가족·수당·근태를 자유롭게 바꾸면서 이 세액을 재사용할 수 없어요.</p>
-      ${courseTerms("withholding", "localTax")}${next("지급·공제·이체액 맞추기")}`;
-      case 5:
-        return `<h2>명세서와 이체액을 맞춰요.</h2>
-      ${documentNote("직원에게 교부할 가상 급여명세서", `${moneyRows([["지급총액", q.gross], ...q.workerLines.map((line) => [line.label, line.amount]), ["직원 공제 합계", q.deductions], ["실수령액", q.net]])}`)}
-      <p>${won(q.gross)} − ${won(q.deductions)} = ${won(q.net)}. 직원 통장에는 실수령액만 보내고, 공제액은 기관에 납부할 돈으로 보관해요.</p>
-      ${moneyRows([["별도 사업주 보험료", q.employerTotal], ["급여와 사업주 보험료 소계", q.laborCost], ["가상 지급 전 예금", state.payment.cash], ["급여 이체 후 예금", state.payment.cash - q.net]])}
-      <p>사업주 보험료를 직원 공제에 섞지 않았는지 다시 보세요. 지급총액에는 직원 공제 몫이 이미 들어 있어 인건비에 공제를 또 더하지 않아요.</p>
-      ${courseTerms("net", "held", "payable")}${courseButton("a:pay", "12월 31일 급여 이체 기록하기", true)}`;
-      case 6:
-        return `<h2>다음 해 2월, 미리 낸 세금을 맞춰요.</h2>
-      <p>12월 급여는 지급했어요. 이제 <strong>2026년 귀속 / 2027년 2월분 급여 지급 시</strong>의 별도 장면이에요. 계속 근로자의 연간 공제자료 검토를 마친 가상 결과서를 비교해 보세요.</p>
-      <div class="choices">${courseChoice("a:year-end:refund", "환급 자료", "최종세액이 더 적어요", state.yearEnd.outcome === "refund")}${courseChoice("a:year-end:additional", "추가 납부 자료", "최종세액이 더 많아요", state.yearEnd.outcome === "additional")}${courseChoice("a:year-end:zero", "차이 없는 자료", "두 세액이 같아요", state.yearEnd.outcome === "zero")}</div>
-      ${documentNote("공제자료 검토 후 원천징수영수증 비교", moneyRows([["연간 기납부 소득세", state.yearEnd.prepaid], ["연간 결정 소득세", state.yearEnd.finalTax], ["결정 − 기납부", state.yearEnd.difference], ["2월 실수령 소득세 조정분", state.yearEnd.netChange]]))}
-      <p class="course-result">${state.yearEnd.difference < 0 ? "60,000원을 돌려받아 2월 실수령의 소득세 조정분은 +60,000원이에요." : state.yearEnd.difference > 0 ? "60,000원을 추가로 거두어 2월 실수령의 소득세 조정분은 −60,000원이에요." : "차이가 0원이므로 소득세로 인한 실수령 조정은 없어요."}</p>
-      <p>기납부는 1년 동안 미리 낸 소득세예요. 12월 세액을 12배 한 값이 아니에요. 공제자료로 확정한 결정세액에서 빼면 음수는 환급, 양수는 추가 납부예요.</p>
-      <p class="fine">연간 숫자는 별도 가상 입력이에요. 지방소득세 정산과 2월 전체 급여는 계산하지 않아요. 보험 보수 정산·퇴직소득세와도 별개예요. 중도퇴직자는 퇴직월 급여 지급 때 정산하며, 미래 홈택스 개시일을 정한 장면은 아니에요.</p>
-      ${courseTerms("yearEnd")}${courseButton("a:year-end:record", "선택한 연간 정산 결과 기록하기", true)}`;
-      case 7:
-        return `<h2>직원 월급이 인건비 기록으로 이어졌어요.</h2>
-      ${moneyRows([["직원에게 지급한 12월 월급", state.payment.paid], ["보관 중인 직원 공제", state.payment.held], ["별도 사업주 보험료 의무", state.payment.employerPayable], ["급여 후 남은 예금", state.payment.cash], ["일반관리비 인건비 소계", state.payment.expense], ["2월 실수령 소득세 조정분", state.yearEnd.netChange]])}
-      <p>이 관리사무직의 급여·수당과 사업주 보험료는 <strong>일반관리비 → 인건비</strong>로 모아요. 퇴직 비용 등 다른 인건비는 아직 포함하지 않은 소계예요.</p>
-      <p>주민 고지서에는 직원 개인의 실수령액이나 가족 정보를 싣지 않고 단지 비용으로 연결해요. 직접 고용이라도 청소·경비 직원 비용은 청소비·경비비로 구별해요.</p>
-      <p>근로계약·승인 근태·수당 계산·제공 보험/세금 자료·급여명세·이체 기록을 함께 보관했어요. 공제액과 사업주 보험료를 실제 기관에 납부하는 일은 남아 있어요.</p>
-      ${courseTerms("labor", "held")}<p class="fine">두 훈련 사건은 같은 직원의 대안이에요. 다시 비교할 때 새 연습으로 시작하며 이미 지급한 월급을 덧붙이지 않아요.</p>`;
-      default:
-        throw new RangeError("Unknown payroll scene");
-    }
-  }
+  // src/game-core.js
+  var MONEY = new Intl.NumberFormat("ko-KR");
+  var won = (value) => MONEY.format(value) + "원";
 
-  // src/course-rules.js
-  var COURSE_ORDER = ["payroll", "retirement", "accounting"];
-  var COURSES = {
-    payroll: { title: "A · 직원 월급날", steps: PAYROLL_STEPS, init: initialPayrollStage, actions: payrollStageActions, apply: payrollStageTransition },
-    retirement: { title: "B · 퇴직자 처리", steps: RETIREMENT_STEPS, init: initialRetirementStage, actions: retirementStageActions, apply: retirementStageTransition },
-    accounting: { title: "C · 전표부터 수납", steps: VOUCHER_STEPS, init: initialVoucherStage, actions: voucherStageActions, apply: voucherStageTransition }
-  };
-  function initialCourse(stage = COURSE_ORDER[0]) {
-    return { stage, data: COURSES[stage].init(), records: [] };
-  }
-  function courseActions(course) {
-    const spec = COURSES[course.stage];
-    const done = course.data.step === spec.steps.length - 1;
-    return [
-      ...spec.actions(course.data),
-      "course:exit",
-      "course:restart",
-      ...done && COURSE_ORDER.indexOf(course.stage) < COURSE_ORDER.length - 1 ? ["course:next"] : []
-    ];
-  }
-  function courseTransition(course, action) {
-    if (!courseActions(course).includes(action))
-      return course;
-    switch (action) {
-      case "course:restart":
-        return { ...course, data: COURSES[course.stage].init() };
-      case "course:next": {
-        const stage = COURSE_ORDER[COURSE_ORDER.indexOf(course.stage) + 1];
-        return { stage, data: COURSES[stage].init(), records: [...course.records, { stage: course.stage, data: course.data }] };
-      }
-      case "course:exit":
-        return null;
-      default:
-        return { ...course, data: COURSES[course.stage].apply(course.data, action) };
-    }
-  }
-
-  // src/game-rules.js
-  var choice = (id) => ({ id, ...id === "pause" ? { idle: true } : {} });
-  var feedback = (state, term, text) => ({ ...state, phase: "feedback", feedbackTerm: term, feedback: text });
-  function legalActions(state) {
-    if (state.paused)
-      return [choice("pause"), ...state.course ? [choice("course:restart"), choice("course:exit")] : []];
-    if (state.course)
-      return [...courseActions(state.course).map(choice), choice("pause")];
-    const homes = HOMES.map((_, index) => choice(`home:${index}`));
-    switch (state.phase) {
-      case "ended":
-        return [];
-      case "feedback":
-        return [choice("continue"), choice("pause")];
-      case "working": {
-        const base = [choice("pause"), ...COURSE_ORDER.map((stage) => choice(`course:open:${stage}`))];
-        switch (state.step) {
-          case 0:
-            return [choice("confirm-common"), choice("cleaning:120000"), choice("cleaning:180000"), ...base];
-          case 1:
-            return [choice("confirm-usage"), ...Array.from({ length: 71 }, (_, value) => choice(`power:${value * 10}`)), ...Array.from({ length: 31 }, (_, value) => choice(`water:${value}`)), ...homes, ...base];
-          case 2: {
-            switch (state.month) {
-              case 0:
-                return [choice("confirm-reserve"), choice("reserve:20000"), choice("reserve:30000"), ...base];
-              case 1:
-                return [choice("confirm-refund"), ...base];
-              case 2:
-                return [choice("confirm-severance"), ...base];
-              default:
-                throw new RangeError("Unknown month");
-            }
-          }
-          case 3:
-            return [choice("issue"), ...base];
-          case 4:
-            return [choice("close"), choice("late:false"), choice("late:true"), ...state.receivable ? [choice("collect:true"), choice("collect:false")] : [], ...base];
-          default:
-            throw new RangeError("Unknown step");
-        }
-      }
-      default:
-        throw new RangeError("Unknown phase");
-    }
-  }
-  function transition(state, id) {
-    if (!legalActions(state).some((action) => action.id === id))
-      return state;
-    if (id.startsWith("course:open:"))
-      return { ...state, course: initialCourse(id.slice("course:open:".length)) };
-    if (state.course && id !== "pause")
-      return { ...state, course: courseTransition(state.course, id), paused: false };
-    const [kind, value] = id.split(":");
-    switch (kind) {
-      case "home":
-        return { ...state, selected: Number(value) };
-      case "cleaning":
-        return { ...state, cleaning: Number(value) };
-      case "reserve":
-        return { ...state, reserve: Number(value) };
-      case "late":
-        return { ...state, late: value === "true" };
-      case "collect":
-        return { ...state, collectOld: value === "true" };
-      case "power":
-      case "water":
-        return { ...state, [kind]: state[kind].map((amount, index) => index === state.selected ? Number(value) : amount) };
-      case "pause":
-        return { ...state, paused: !state.paused };
-      case "confirm-common":
-        return feedback(state, "기간에 맞게, 정한 기준대로", `이번 달 돌봄 계획을 정했어요. 선택한 청소비는 단지 월 ${won(state.cleaning)}. 같은 면적의 열 집은 공용 관리비를 집마다 ${won(calculate(state).bills[0].common)} 부담해요. 퇴직급여 비용도 매달 10만원씩 나눠 반영해요.`);
-      case "confirm-usage":
-        return feedback(state, "수익자부담원칙", `${HOMES[state.selected]}호의 세대 전기료는 ${won(state.power[state.selected] * 200)}, 수도료는 ${won(state.water[state.selected] * 1000)}. 사용한 만큼 해당 집의 몫이 돼요. 모형 단가로 계산한 예시이며 실제 전기·수도 요금표는 아니에요.`);
-      case "confirm-reserve":
-        return feedback(state, "장기수선충당금", `집마다 월 ${won(state.reserve)}을 별도로 부과할 거예요. 세 달 뒤 목표는 ${won(1200000 + state.reserve * 30)}. 아직 부과·수납 전이라 예금은 늘지 않았어요.`);
-      case "confirm-refund": {
-        const ownerRefund = 240000 + state.reserve;
-        return feedback({ ...state, ownerRefund }, "장기수선충당금은 소유자 부담", `납부확인서를 발급하고 집주인에게 ${won(ownerRefund)} 반환을 안내했어요. 단지의 장기수선 예금 ${won(state.longFund)}은 그대로예요. 반환 완료 여부는 당사자 사이에서 확인해야 해요.`);
-      }
-      case "confirm-severance":
-        return feedback(state, "퇴직급여충당금의 월별계상", "월말 수납 뒤 준비한 예금에서 150만원을 지급하기로 했어요. 지금은 예약만 했어요. 장기수선 예금은 건드리지 않아요.");
-      case "issue":
-        return issue(state);
-      case "close":
-        return closeMonth(state);
-      case "continue":
-        return advance(state);
-      default:
-        throw new RangeError("Unknown legal action");
-    }
-  }
-  var rules = {
-    init: (seed) => initialState(seed % 2 ? "summer" : "mild"),
-    status: (state) => !state.course && state.phase === "ended" ? "won" : "playing",
-    actions: legalActions,
-    apply(state, action) {
-      Object.assign(state, transition(state, action.id));
-    },
-    progress: (state) => state.course ? state.course.data.step / (COURSES[state.course.stage].steps.length - 1) : state.phase === "ended" ? 1 : (state.month * 5 + state.step) / 15,
-    phase: (state) => state.course ? `${state.course.stage}:${state.course.data.step}` : `${state.phase}:${state.month}:${state.step}`,
-    tags(state, action) {
-      if (action.id === "confirm-common")
-        return ["K1:follow"];
-      if (action.id === "confirm-usage")
-        return ["K2:follow"];
-      if (action.id === "confirm-reserve" || action.id === "confirm-refund")
-        return ["K3:follow"];
-      if (action.id === "issue" || action.id === "close")
-        return ["K4:follow"];
-      if (action.id === "confirm-severance")
-        return ["K5:follow"];
-      return [];
-    }
-  };
-
-  // src/pixel-world.js
-  var WORLD_WIDTH = 320;
-  var WORLD_HEIGHT = 400;
-  var ROOMS = Object.freeze(Array.from({ length: 10 }, (_, index) => Object.freeze({
-    index,
-    home: `${Math.floor(index / 2) + 1}0${index % 2 + 1}`,
-    x: index % 2 ? 174 : 24,
-    y: 284 - Math.floor(index / 2) * 58,
-    w: 122,
-    h: 52
-  })));
-  var SPRITES = {
-    sofa: ["..aaaaaaaaaa..", ".abbbbbbbbbba.", ".abbbbabbbbba.", "aabbbbabbbbaa", "acccccccccccca", "acccccccccccca", ".aaaaaaaaaaaa.", "..dd......dd.."],
-    bed: ["aa............", "abbbbbaaaaaaa.", "abbbbcfffffffa", "addddcfffffffa", "addddcfffffffa", "aaaaaaaaaaaaaa", ".dd........dd."],
-    desk: ["....aaaaaa....", "....abbbba....", "....abbbba....", "......aa......", "cccccccccccccc", ".dd........dd.", ".dd........dd.", ".dd........dd."],
-    shelf: ["aaaaaaaaaa", "abbbcdddba", "abbbcdddba", "aaaaaaaaaa", "addbbccdda", "addbbccdda", "aaaaaaaaaa", ".aa....aa."],
-    kitchen: ["..aa.....aa...", "..ab.....ab...", "cccccccccccccc", "addddaddddddda", "adeedadffeeeda", "addddaddddddda", "aaaaaaaaaaaaaa", ".aa........aa."],
-    piano: ["aaaaaaaaaaaaaa", "abbbbbbbbbbbba", "abbbbbbbbbbbba", "acccccccccccca", "adadadadadadda", "aaaaaaaaaaaaaa", ".aa........aa.", ".aa........aa."],
-    easel: ["...aaaaaaa...", "...abbbbba...", "...abccba....", "...abcccba...", "...aaaaaaa...", "..aaaaaaaaa..", "...aa...aa...", "..aa.....aa.."],
-    table: ["...eeee....", "...ebbe....", "aaaaaaaaaaa", "accccccccca", ".aa.....aa.", ".aa.....aa."],
-    plant: ["...b....", ".bbb..b.", "..bbbbb.", "....bb..", ".bb.b...", "..bbb...", "...aa...", "..aaaa..", "..acaa..", "...aa..."],
-    cat: ["a...a...", "ababa...", "abbbb...", ".aaaa..a", ".aaaaaaa", "..a..a.."]
-  };
-  var DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
-  var HOMES2 = [
-    ["#d4c6a4", "#b78058", "#bd6357", "sofa", "shelf"],
-    ["#b7ccbd", "#aa855c", "#548e83", "kitchen", "table"],
-    ["#c2c5d9", "#b38c70", "#8276a4", "bed", "desk"],
-    ["#dfc4ac", "#bd8a61", "#ce9151", "piano", "shelf"],
-    ["#b7cbd3", "#9c8270", "#568fa4", "desk", "sofa"],
-    ["#d8c9b1", "#b78962", "#b66645", "sofa", "kitchen"],
-    ["#cad0ab", "#a38661", "#789452", "easel", "table"],
-    ["#d7bfc5", "#b48b77", "#b76586", "bed", "shelf"],
-    ["#bad1cc", "#9f8568", "#4e938b", "kitchen", "desk"],
-    ["#dcd0b0", "#b28b5b", "#b69646", "piano", "bed"]
-  ];
-  var SEASONS = [
-    { sky: "#acd8de", distant: "#8cbdc6", leaf: "#628c59", light: "#91b965", flower: "#f5c1a3" },
-    { sky: "#b6d5d8", distant: "#97babb", leaf: "#577e53", light: "#91ac61", flower: "#f4dd9c" },
-    { sky: "#d8c5b6", distant: "#b2a9b4", leaf: "#a57a4a", light: "#d2ab68", flower: "#efc391" }
-  ];
-  function tint(hex, amount) {
-    const rgb = hex.slice(1).match(/../g).map((value) => Math.max(0, Math.min(255, parseInt(value, 16) + amount)));
-    return `rgb(${rgb.join(",")})`;
-  }
-  function sprite(rect, name, options) {
-    const { x, y, palette, scale = 2 } = options;
-    SPRITES[name].forEach((row, dy) => [...row].forEach((cell, dx) => {
-      if (cell !== ".")
-        rect(x + dx * scale, y + dy * scale, scale, scale, palette[cell]);
-    }));
-  }
-  function resident(rect, position, clothes) {
-    const { x, y, variant = 0, blink = false } = position;
-    const hair = ["#504039", "#866044", "#363c4c"][variant % 3];
-    const skin = ["#edbd8c", "#d89970", "#bf825f"][variant % 3];
-    rect(x + 2, y, 6, 2, hair);
-    rect(x + 1, y + 2, 8, 5, hair);
-    rect(x + 2, y + 3, 6, 5, skin);
-    rect(x + 6, y + 4, blink ? 2 : 1, 1, "#343d49");
-    rect(x + 2, y + 8, 6, 6, clothes);
-    rect(x, y + 9, 2, 4, skin);
-    rect(x + 8, y + 9, 2, 4, skin);
-    rect(x + 3, y + 8, 2, 2, "#f5e4bf");
-    rect(x + 2, y + 14, 2, 3, "#414553");
-    rect(x + 6, y + 14, 2, 3, "#414553");
-    rect(x + 1, y + 17, 3, 1, hair);
-    rect(x + 6, y + 17, 4, 1, hair);
-  }
-  function room(rect, area, state) {
-    const { x, y, w, h, index, home } = area;
-    const [wall, wood, accent, left, right] = HOMES2[index];
-    const power = state.power[index];
-    const brightness = Math.round(power / 700 * 34) - 18;
-    const palette = { a: "#625344", b: "#f4e7c7", c: accent, d: wood, e: "#5d8c85", f: accent };
-    rect(x, y, w, h, tint(wall, brightness));
-    for (let dx = 4;dx < w; dx += 9) {
-      rect(x + dx, y + 4, 1, 30, tint(wall, brightness - 9));
-      rect(x + dx + 2, y + 17, 1, 1, tint(wall, brightness + 12));
-    }
-    rect(x, y + 35, w, 2, "#8d7763");
-    rect(x, y + 37, w, 15, wood);
-    for (let dy = 40;dy < 52; dy += 5) {
-      rect(x, y + dy, w, 1, tint(wood, -15));
-      for (let dx = dy % 2 * 9 + 8;dx < w; dx += 22)
-        rect(x + dx, y + dy - 3, 1, 3, tint(wood, -15));
-    }
-    rect(x + 8, y + 10, 25, 23, "#655b54");
-    rect(x + 10, y + 12, 21, 19, "#c2e2dc");
-    rect(x + 11, y + 13, 8, 7, SEASONS[state.month].sky);
-    rect(x + 12, y + 24, 18, 6, SEASONS[state.month].distant);
-    rect(x + 20, y + 11, 2, 21, "#f4e7c7");
-    rect(x + 9, y + 21, 23, 2, "#f4e7c7");
-    rect(x + 5, y + 9, 4, 24, accent);
-    rect(x + 32, y + 9, 4, 24, accent);
-    rect(x + 4, y + 8, 33, 2, "#74604d");
-    rect(x + 7, y + 33, 29, 2, "#f4e7c7");
-    rect(x + 43, y + 41, 37, 8, tint(accent, 15));
-    rect(x + 46, y + 43, 31, 4, tint(accent, 40));
-    sprite(rect, left, { x: x + 40, y: y + 25, palette });
-    sprite(rect, right, { x: x + 87, y: y + 26, palette });
-    sprite(rect, "plant", { x: x + 8, y: y + 34, scale: 1, palette: { a: "#b47050", b: "#5d8752", c: "#dfab72" } });
-    rect(x + 81, y + 9, 13, 11, "#79634d");
-    rect(x + 83, y + 11, 9, 7, "#f3dfb0");
-    rect(x + 84, y + 14, 3 + index % 4, 3, accent);
-    rect(x + 62, y + 2, 1, 6, "#6d6155");
-    if (power > 0) {
-      rect(x + 56, y + 12, 13, 2, tint("#e0c68b", Math.round(power / 25)));
-      rect(x + 59, y + 14, 7, 1, "#efdcb0");
-    }
-    rect(x + 58, y + 8, 9, 3, power ? "#f7d988" : "#8f9589");
-    rect(x + 56, y + 11, 13, 2, power ? "#fff0b0" : "#a4aa9b");
-    rect(x + 101, y + 7, 15, 7, "#ede6ce");
-    rect(x + 103, y + 11, 11, 1, "#7c938d");
-    if (power >= 300) {
-      rect(x + 104, y + 16, 1, 4, "#e1efe0");
-      rect(x + 110, y + 15, 1, 5, "#e1efe0");
-      rect(x + 114, y + 9, 1, 1, "#77aa65");
-    }
-    const frame = state.visualFrame || 0;
-    const shift = frame && index % 3 === 0 ? Math.floor((frame + index) % 6 / 3) : 0;
-    resident(rect, { x: x + 71 + shift, y: y + 31, variant: index, blink: frame > 0 && (frame + index) % 8 === 0 }, accent);
-    if (index === 2 || index === 7)
-      sprite(rect, "cat", { x: x + 21, y: y + 43, scale: 1, palette: { a: "#625344", b: "#f5d3a2" } });
-    rect(x + 2, y + 2, 15, 7, "#4d5255");
-    [...home].forEach((digit, place) => [...DIGITS[Number(digit)]].forEach((bit, pixel) => {
-      if (bit === "1")
-        rect(x + 4 + place * 4 + pixel % 3, y + 3 + Math.floor(pixel / 3), 1, 1, "#fff0ce");
-    }));
-    if (state.selected === index) {
-      rect(x, y, w, 2, "#ffe39a");
-      rect(x, y + h - 2, w, 2, "#ffe39a");
-      rect(x, y, 2, h, "#ffe39a");
-      rect(x + w - 2, y, 2, h, "#ffe39a");
-    }
-  }
-  function drawApartment(canvas, state) {
-    canvas.width = WORLD_WIDTH;
-    canvas.height = WORLD_HEIGHT;
-    const context = canvas.getContext("2d");
-    context.imageSmoothingEnabled = false;
-    const rect = (x, y, w, h, color) => {
-      context.fillStyle = color;
-      context.fillRect(x, y, w, h);
-    };
-    const season = SEASONS[state.month];
-    rect(0, 0, 320, 400, season.sky);
-    rect(260, 14, 18, 18, "#f8e4b4");
-    rect(257, 17, 24, 12, "#f8e4b4");
-    [[14, 17], [195, 12], [288, 60]].forEach(([x, y]) => {
-      rect(x, y + 4, 24, 5, "#e8eee1");
-      rect(x + 5, y, 13, 5, "#e8eee1");
-    });
-    for (let i = 0;i < 8; i++) {
-      const x = i * 44 - 6, y = 214 + i % 3 * 21;
-      rect(x, y, 34, 139, season.distant);
-      for (let row = y + 7;row < 350; row += 15)
-        for (let col = x + 5;col < x + 30; col += 10)
-          rect(col, row, 4, 7, tint(season.distant, 12));
-    }
-    rect(0, 353, 320, 30, "#9caa80");
-    rect(0, 382, 320, 18, "#c9bda4");
-    rect(0, 383, 320, 2, "#e7d8ba");
-    rect(0, 397, 320, 3, "#8b8d81");
-    for (let x = 8;x < 320; x += 29)
-      rect(x, 386, 1, 10, "#aca58f");
-    rect(20, 44, 282, 297, "#665a53");
-    rect(18, 46, 6, 296, "#b99779");
-    rect(296, 46, 6, 296, "#b99779");
-    rect(148, 49, 24, 288, "#7d817b");
-    for (let floor = 0;floor < 5; floor++) {
-      const y = 52 + floor * 58;
-      rect(151, y + 9, 18, 39, "#505c61");
-      rect(153, y + 12, 14, 35, "#b0bdb7");
-      rect(159, y + 12, 2, 35, "#748b8a");
-      rect(155, y + 14, 2, 26, "#d5dbcd");
-      rect(156, y + 4, 8, 4, "#465755");
-      rect(158, y + 5, 4, 1, "#f0cf7c");
-      rect(169, y + 26, 2, 3, "#eddcaa");
-      rect(22, y + 52, 276, 4, "#dbc4a2");
-      rect(22, y + 56, 276, 2, "#8d7864");
-    }
-    ROOMS.forEach((area) => room(rect, area, state));
-    rect(15, 40, 290, 7, "#714d47");
-    rect(20, 35, 280, 5, "#b36d55");
-    for (let x = 24;x < 298; x += 12)
-      rect(x, 36, 8, 1, "#df9c72");
-    rect(34, 23, 19, 12, "#9d8272");
-    rect(32, 21, 23, 3, "#d3b59a");
-    rect(220, 23, 42, 11, "#e8dac0");
-    for (let x = 224;x < 260; x += 5)
-      rect(x, 26, 2, 5, "#a79986");
-    rect(78, 24, 98, 1, "#6d6856");
-    ["#e9dbbb", "#c77562", "#7395a0", "#d9b568"].forEach((color, i) => {
-      rect(81 + i * 23, 25, 14, 8 + i % 2 * 3, color);
-      rect(85 + i * 23, 24, 2, 2, "#655747");
-    });
-    rect(23, 342, 274, 33, "#c9ac85");
-    rect(23, 373, 274, 4, "#7f7260");
-    rect(139, 342, 42, 33, "#6b6258");
-    rect(143, 345, 34, 28, "#a9c8c0");
-    rect(159, 345, 2, 29, "#e6d4ad");
-    rect(154, 358, 2, 4, "#6d7467");
-    rect(164, 358, 2, 4, "#6d7467");
-    rect(135, 375, 50, 3, "#e8d6b4");
-    rect(131, 378, 58, 3, "#a2947e");
-    rect(39, 349, 32, 17, "#866b53");
-    for (let i = 0;i < 10; i++) {
-      const x = 41 + i % 5 * 6, y = 351 + Math.floor(i / 5) * 7;
-      rect(x, y, 4, 5, "#d4b688");
-      rect(x, y + 1, 4, 1, "#6c6556");
-      if (state.late && i === 1)
-        rect(x + 1, y + 2, 3, 3, "#f5e6be");
-    }
-    resident(rect, { x: state.phase === "feedback" ? 124 : 192, y: 360, variant: 1 }, "#6e8889");
-    rect(224, 361, 41, 3, "#846147");
-    rect(227, 365, 35, 3, "#a77c50");
-    rect(230, 368, 2, 8, "#675e50");
-    rect(258, 368, 2, 8, "#675e50");
-    [7, 303].forEach((x) => {
-      rect(x + 4, 339, 4, 39, "#876e50");
-      rect(x - 4, 334, 20, 20, season.leaf);
-      rect(x, 327, 12, 33, season.leaf);
-      rect(x - 1, 331, 13, 13, season.light);
-      rect(x + 3, 328, 5, 5, season.light);
-    });
-    [30, 80, 274].forEach((x) => {
-      rect(x, 377, 18, 5, "#a77959");
-      rect(x + 2, 370, 14, 7, season.leaf);
-      for (let i = 0;i < 3; i++) {
-        rect(x + 3 + i * 5, 368 + i % 2 * 2, 3, 3, season.flower);
-      }
-    });
-    if (state.phase === "ended")
-      for (let x = 100;x < 222; x += 12)
-        rect(x, 346, 6, 4, x % 24 ? "#db9674" : "#f4d78f");
-    if (state.paused) {
-      rect(152, 20, 4, 10, "#555c5c");
-      rect(160, 20, 4, 10, "#555c5c");
-    }
-  }
-
-  // src/course-ui.js
-  function courseScene(course, paused) {
-    if (paused)
-      return `<h2>직원 업무도 잠시 쉬어가요.</h2><p>문서와 돈은 그대로예요. 새로고침하거나 파일을 닫으면 처음부터 시작해요.</p><div class="actions">${courseButton("pause", "하던 업무 이어서", true)}${courseButton("course:restart", "이 단계 기록 지우고 다시")}${courseButton("course:exit", "직원 업무를 닫고 원래 게임으로")}</div>`;
-    const { stage, data } = course;
-    const spec = COURSES[stage];
-    const scene = { payroll: payrollScene, retirement: retirementScene, accounting: voucherScene }[stage](data);
-    const done = data.step === spec.steps.length - 1;
-    const next = COURSE_ORDER[COURSE_ORDER.indexOf(stage) + 1];
-    return `${data.notice ? `<p class="course-notice" role="status" aria-live="polite">${data.notice}</p>` : ""}${scene}
-    ${done ? `<div class="actions">${next ? courseButton("course:next", `${COURSES[next].title} 이어서`, true) : courseButton("course:exit", "직원 업무 마치고 아파트로", true)}${courseButton("course:restart", "이 단계 다른 자료로 다시")}</div>` : ""}`;
-  }
-  function renderCourseLedger(course) {
-    const { stage, data } = course;
-    document.querySelector("#map-selection").textContent = "느티나무 · 직원 업무 기록";
-    document.querySelector("#map-season").textContent = "같은 단지 · 별도 연습 장부";
-    document.querySelector("#house-detail").innerHTML = `<h3>직원 업무의 고지서 연결</h3><p>관리사무직의 급여·사업주 보험·퇴직 비용은 일반관리비의 인건비로 연결돼요. 직원 공제는 비용에 다시 더하지 않아요.</p><p class="fine">기존 세 달 운영은 축소 모형, 현재는 별도 사례예요. 두 장부를 합산하지 않아요.</p><a href="bill-anatomy.html#row-general">고지서의 일반관리비 줄 보기</a><p class="fine">두 HTML을 같은 폴더에 두거나 공개 사이트에서 열 때 연결돼요. 게임 자체는 이 파일 하나로도 작동해요.</p>`;
-    document.querySelector("#ledger-home").disabled = true;
-    let entries;
-    switch (stage) {
-      case "payroll":
-        entries = [
-          ["급여 후 예금", data.payment.cash],
-          ["지급 기록", data.payment.paid],
-          ["보관할 직원 공제", data.payment.held],
-          ["사업주 보험료 의무", data.payment.employerPayable],
-          ["이번 인건비 소계", data.payment.expense]
-        ];
-        break;
-      case "retirement":
-        entries = data.ledger ? [["준비 예금 잔액", data.ledger.cash], ["충당부채 잔액", data.ledger.liability], ["지급 기록", data.ledger.paid], ["이번 추가 비용", data.ledger.expense]] : [["준비 예금", 6000000], ["조정 전 충당부채", data.liability], ["지급 기록", 0]];
-        break;
-      case "accounting": {
-        const summary = ledgerSummary(data.ledger);
-        entries = [["예금", summary.cash], ["미수관리비", summary.receivable], ["부채 합계", summary.liabilities], ["비용", summary.expenses], ["부과 수익", summary.revenue]];
-        break;
-      }
-      default:
-        throw new RangeError("Unknown course ledger");
-    }
-    document.querySelector("#funds").innerHTML = moneyRows(entries);
-    document.querySelector("#month-history").innerHTML = stage === "accounting" ? data.ledger.vouchers.map((item) => `<article class="history"><h3>${item.date} · ${item.kind} 전표</h3><p>${item.description}<br>${won(item.debit.reduce((total, line) => total + line.amount, 0))}<br>${item.evidence}</p></article>`).join("") || "<p>아직 입력한 전표가 없어요.</p>" : `<p>${COURSES[stage].title} · ${COURSES[stage].steps[data.step]}</p>${data.ledger || data.payment?.paymentId ? "<p>계산 자료와 이체 기록이 남았어요. 기관별 후속 업무는 별도로 확인해요.</p>" : "<p>확정 버튼을 누르기 전 선택은 미리보기예요.</p>"}`;
-  }
-
-  // src/game-world-ui.js
+  // src/run-ui.js
   var $ = (selector) => document.querySelector(selector);
-  var visualFrame = 0;
-  function paintWorld(state, ui) {
-    drawApartment($("#apartment-world"), { ...state, phase: ui.uiReady ? "ready" : state.phase, selected: ui.inspectedHome, visualFrame });
-  }
-  function renderWorld(state, ui) {
-    const { uiReady, inspectedHome } = ui;
-    if (uiReady)
-      visualFrame = 0;
-    const calc = state.issued || calculate(state);
-    const house = calc.bills[inspectedHome];
-    paintWorld(state, ui);
-    $("#building").innerHTML = ROOMS.map(({ index, home, x, y, w, h }) => {
-      return `<button class="home" data-home="${index}" ${state.phase === "working" && state.step === 1 ? `data-ga-action="home:${index}"` : ""} data-ga-world-object="home-${home}" style="left:${x / WORLD_WIDTH * 100}%;top:${y / WORLD_HEIGHT * 100}%;width:${w / WORLD_WIDTH * 100}%;height:${h / WORLD_HEIGHT * 100}%" aria-label="${home}호, ${won(calc.bills[index].total)}" aria-pressed="${index === inspectedHome}" ${state.paused ? "disabled" : ""}></button>`;
-    }).join("");
-    $("#map-selection").textContent = `${house.home}호 · ${won(house.total)}`;
-    if (!state.course && !uiReady && !state.paused && state.phase === "working" && state.step === 0)
-      $("#work-label").textContent = `공용 관리 · 한 집 ${won(house.common)}`;
-    if (!state.course && !uiReady && !state.paused && state.phase === "working" && state.step === 1)
-      $("#work-label").textContent = `${house.home}호 · 예상 ${won(house.total)}`;
-    if (!state.course && !uiReady && !state.paused && state.phase === "working" && state.step === 3)
-      $("#work-label").textContent = "고지서 보내기 · 아직 입금 전";
-    $("#map-season").textContent = `${state.month + 7}월 · 같은 면적 · 예시`;
-    $("#ledger-home").innerHTML = HOMES.map((home, index) => `<option value="${index}" ${index === inspectedHome ? "selected" : ""}>${home}호</option>`).join("");
-    $("#ledger-home").disabled = state.paused;
-    $("#house-detail").innerHTML = `<h3>${house.home}호 고지서 <small>${state.issued ? "발행됨" : "미리보기"}</small></h3><dl><div><dt>공용 관리비</dt><dd>${won(house.common)}</dd></div><div><dt>세대 전기료</dt><dd>${won(house.power)}</dd></div><div><dt>세대 수도료</dt><dd>${won(house.water)}</dd></div><div><dt>공용 전기료</dt><dd>${won(house.sharedPower)}</dd></div><div><dt>장기수선충당금</dt><dd>${won(house.reserve)}</dd></div><div class="total"><dt>합계</dt><dd>${won(house.total)}</dd></div></dl>`;
-    $("#funds").innerHTML = `<div><span>장기수선 예금</span><b>${won(state.longFund)}</b></div><div><span>퇴직급여 예금</span><b>${won(state.retirementCash)}</b></div><div><span>퇴직급여충당부채</span><b>${won(state.retirementLiability)}</b></div><div><span>운영 예금</span><b>${won(state.operatingCash)}</b></div><div><span>아직 못 받은 사용료</span><b>${won(state.receivable)}</b></div>`;
-    $("#month-history").innerHTML = state.history.length ? state.history.map((month) => `<article class="history"><h3>${month.month + 6}월 마감</h3><p>부과 ${won(month.assessed)}<br>당월분 수납 ${won(month.received)}<br>이전 미납 수납 ${won(month.priorReceived)}<br>장기수선 적립 ${won(month.reserve)}<br>퇴직급여 비용 ${won(month.provision)}${month.severance ? "<br>퇴직급여 지급 1,500,000원" : ""}</p></article>`).join("") : "<p>아직 마감한 달이 없어요. ‘할 일’에서 첫 달을 마치면 기록이 여기에 남아요.</p>";
-    if ($("#usage-result")) {
-      const shared = sum(calc.bills.map((bill) => bill.power)) / 10;
-      $("#usage-result").innerHTML = `<p>전기 ${state.power[state.selected]}kWh × 200원 = <b>${won(house.power)}</b><br>수도 ${state.water[state.selected]}㎥ × 1,000원 = <b>${won(house.water)}</b></p><p>사용한 만큼 해당 집이 부담하는 것이 수익자부담원칙이에요. 다른 집의 전기·수도 몫은 바뀌지 않아요. 공용 전기료 ${won(house.sharedPower)}은 별도로 나눠요.</p><details id="equal-comparison"><summary>전기료를 똑같이 나누면?</summary><p>같게 나누면 집마다 ${won(shared)}. ${house.home}호는 실제 검침분 ${won(house.power)}과 ${won(Math.abs(shared - house.power))} 차이가 나요. 이 비교로 실제 고지서는 바뀌지 않아요.</p></details>`;
-    }
-    if ($("#power-value"))
-      $("#power-value").textContent = state.power[state.selected] + " kWh";
-    if ($("#water-value"))
-      $("#water-value").textContent = state.water[state.selected] + "㎥";
-    if ($("#power"))
-      $("#power").value = String(state.power[state.selected]);
-    if ($("#water"))
-      $("#water").value = String(state.water[state.selected]);
-    if (state.course)
-      renderCourseLedger(state.course);
-  }
-  function startWorldAnimation(readView) {
-    const reducedMotion = matchMedia("(prefers-reduced-motion:reduce)");
-    let lastPaint = 0;
-    const animate = (now) => {
-      const { state, uiReady, inspectedHome } = readView();
-      if (!document.hidden && !reducedMotion.matches && !uiReady && !state.paused && state.phase === "working" && now - lastPaint >= 400) {
-        visualFrame++;
-        lastPaint = now;
-        paintWorld(state, { uiReady, inspectedHome });
-      }
-      requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-  }
-
-  // src/game-ui.js
-  var $2 = (selector) => document.querySelector(selector);
-  var kernel = window.GAKernel(rules);
+  var kernel = window.GAKernel(window.GAME_RULES);
   var game = kernel.api;
   window.__GA__ = game;
-  var requestedSeed = Number(new URLSearchParams(location.search).get("seed"));
-  var seed = Number.isSafeInteger(requestedSeed) && requestedSeed > 0 ? requestedSeed : 1;
-  game.reset(seed);
-  var state = kernel.S;
-  var uiReady = true;
-  var inspectedHome = state.selected;
-  var view = "work";
-  var book = "house";
-  var renderQueued = false;
-  var fullRenderPending = false;
-  var focusPending = false;
-  var renderedPhase = game.phase();
-  var desk = $2("#desk");
-  function setView(next, focus = false) {
-    view = next;
-    document.body.dataset.view = view;
-    $2("#work-panel").hidden = view !== "work";
-    $2("#ledger-panel").hidden = view !== "ledger";
-    $2("#building").inert = matchMedia("(max-width:760px)").matches && view !== "world";
-    $2("#building").querySelectorAll("[data-home]").forEach((button) => {
-      if (!state.course && view === "world" && state.phase === "working" && state.step === 1)
-        button.dataset.gaAction = "home:" + button.dataset.home;
-      else
-        delete button.dataset.gaAction;
-    });
-    document.querySelectorAll(".dock [data-panel]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.panel === view)));
-    document.querySelectorAll("[data-book]").forEach((pane) => {
-      pane.hidden = pane.dataset.book !== book;
-    });
-    document.querySelectorAll("[data-ledger]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.ledger === book)));
-    if (focus && view === "ledger")
-      $2("#ledger-label").focus({ preventScroll: true });
-    if (matchMedia("(max-width:760px)").matches && view === "work" && state.phase === "working" && state.step === 1 && getComputedStyle($2(".world")).visibility === "visible") {
-      const world = $2(".world"), map = $2(".map-stage").getBoundingClientRect();
-      const room = ROOMS.find((item) => item.index === inspectedHome), scale = map.height / WORLD_HEIGHT;
-      world.scrollTop += map.top - world.getBoundingClientRect().top + room.y * scale - (world.clientHeight + 52 - room.h * scale) / 2;
-    } else if (view === "world")
-      $2(".world").scrollTop = 0;
+  var parameter = Number(new URLSearchParams(location.search).get("seed"));
+  var seed = Number.isSafeInteger(parameter) && parameter > 0 ? parameter : 1;
+  var ready = true;
+  var confirmClose = false;
+  var frame = 0;
+  var lastPaint = 0;
+  var position = { x: 155, y: 356 };
+  var destination = { ...position };
+  var shortLabel = {
+    "settle:cleaner": "10만원 지급",
+    "visit:worker": "자료 받기 · 방문 1회",
+    "visit:resident": "30만원 받기 · 방문 1회",
+    "visit:yard": "현장 보기 · 방문 1회",
+    "promise:yard": "40만원 약속 · 방문 1회",
+    "settle:worker": "확정 월급 지급",
+    "settle:yard": "40만원 지급",
+    "issue:month": "비용 확정·고지",
+    "reconcile:month": "입출금 맞추기",
+    "close:month": "이번 달 마감"
+  };
+  function paint() {
+    paintRunWorld($("#apartment"), { state: kernel.S, frame, position });
   }
-  function renderWorld2() {
-    renderWorld(state, { uiReady, inspectedHome });
+  function fitScene() {
+    const world = $("#world");
+    const width = Math.min(world.clientWidth, world.clientHeight * 0.8);
+    $("#scene").style.width = `${width}px`;
+    $("#scene").style.height = `${width / 0.8}px`;
   }
-  function render(focus = false) {
-    renderedPhase = game.phase();
-    const phase = state.course ? "working" : uiReady ? "ready" : state.phase;
-    $2("#task-footer").replaceChildren();
-    document.documentElement.dataset.gaState = uiReady ? "ready" : state.paused ? "paused" : phase === "ended" ? "ended" : "playing";
-    document.body.dataset.phase = phase;
-    document.body.dataset.step = state.course ? "course" : String(state.step);
-    document.body.dataset.course = state.course?.stage || "";
-    $2("#progress").textContent = phase === "ready" ? "직원 업무 3단계 · 세 달 운영" : phase === "ended" ? "세 달 운영 완료" : `${state.month + 7}월 · 오늘 할 일 ${state.step + 1}/5`;
-    $2("#work-label").textContent = state.paused ? "잠깐 쉬어가기" : phase === "ready" ? "느티나무 관리실" : phase === "ended" ? "세 달의 기록" : state.phase === "feedback" ? `${STEPS[state.step]} · 처리 완료` : STEPS[state.step];
-    $2("#work-tab-label").textContent = phase === "ready" ? "시작" : phase === "ended" ? "마무리" : "할 일";
-    $2("#progress-bar").value = state.phase === "ended" ? 15 : state.month * 5 + state.step;
-    $2("#pause").hidden = uiReady || phase === "ended";
-    $2("#pause").textContent = state.paused ? "이어서" : "쉬기";
-    $2("#pause").dataset.gaUi = state.paused ? "resume" : "pause";
-    $2("#pause").dataset.gaAction = "pause";
-    if (state.course) {
-      const spec = COURSES[state.course.stage];
-      $2("#progress").textContent = `${spec.title} · ${state.course.data.step + 1}/${spec.steps.length}`;
-      $2("#work-label").textContent = state.paused ? "잠깐 쉬어가기" : spec.steps[state.course.data.step];
-      $2("#progress-bar").max = spec.steps.length - 1;
-      $2("#progress-bar").value = state.course.data.step;
-      $2("#progress-bar").setAttribute("aria-label", "직원 업무 진행");
-      desk.innerHTML = courseScene(state.course, state.paused);
-    } else if (state.paused)
-      desk.innerHTML = `<h2 tabindex="-1">잠깐 쉬어도 괜찮아요.</h2><p>돈도 시간도 그대로예요. 이 창을 열어 둔 채 쉬세요. 창을 닫거나 새로고침하면 처음부터 시작해요.</p><div class="actions"><button class="primary" data-action="pause">이어서 하기</button><button data-action="restart">진행을 지우고 처음부터</button></div><p class="fine">키보드: Esc로 이어서 하기 · R로 처음부터 다시 시작</p>`;
-    else
-      switch (phase) {
-        case "ready":
-          desk.innerHTML = `<h2 class="ready-title" tabindex="-1">직원 월급부터,<br>우리 집 고지서까지.</h2><p class="intro" data-ga-goal>급여를 지급하고, 퇴직 서류를 처리하고, 전표에서 관리비까지 이어 봐요.</p><button class="primary" data-action="course:open:payroll">A · 직원 월급날부터 시작</button><p class="fine">새 업무는 A → B → C 순서예요. 각 단계 약 5–10분, 시간제한은 없어요. 새로 열면 진행은 초기화돼요.</p><details><summary>다른 업무를 바로 열거나 원래 게임하기</summary><p>각 업무는 같은 단지의 별도 예시 장부예요.</p><div class="course-entry"><button data-action="course:open:retirement">B · 퇴직자 처리</button><button data-action="course:open:accounting">C · 전표부터 수납</button><button data-action="start">관리실 문 열기</button></div><p class="fine">‘관리실 문 열기’는 청소·검침·부과·수납을 바꾸는 원래 세 달 운영이에요. 약 10–20분이며 중간 저장은 없어요.</p></details>`;
-          break;
-        case "working":
-          desk.innerHTML = scene(state);
-          break;
-        case "feedback":
-          desk.innerHTML = `<p class="chapter">${STEPS[state.step]} · 기록 완료</p><h2 tabindex="-1">${state.feedbackTerm}</h2><div class="feedback" data-ga-confirmed="${["confirm-common", "confirm-usage", ["confirm-reserve", "confirm-refund", "confirm-severance"][state.month], "issue", "close"][state.step]}"><p>${state.feedback}</p></div><button class="primary" data-action="continue">${state.step === 4 ? state.month === 2 ? "세 달의 기록 보기" : "다음 달 관리실 열기" : "다음 일 살펴보기"}</button>`;
-          break;
-        case "ended":
-          desk.innerHTML = ending(state);
-          break;
-        default:
-          throw new RangeError("Unknown phase");
-      }
-    if (!state.course) {
-      $2("#progress-bar").max = 15;
-      $2("#progress-bar").setAttribute("aria-label", "세 달 운영 진행");
-    }
-    renderWorld2();
-    $2("#boot-notice").hidden = true;
-    desk.querySelectorAll("[data-action]").forEach((button) => {
-      const action = button.dataset.action;
-      if (!["start", "restart", "replay"].includes(action))
-        button.dataset.gaAction = action;
-      if (button.classList.contains("primary") && action !== "start")
-        button.dataset.gaPrompt = action;
-      if (action === "start")
-        button.dataset.gaUi = "start";
-      if (action === "restart" || action === "replay")
-        button.dataset.gaUi = "reset";
-      if (action === "pause")
-        button.dataset.gaUi = "resume";
-    });
-    for (const key of ["cleaning", "reserve", "late"])
-      desk.querySelectorAll(`[data-${key}]`).forEach((button) => {
-        button.dataset.gaAction = `${key}:${button.dataset[key]}`;
-      });
-    const actions = desk.querySelector(".actions");
-    const primary = desk.querySelector(":scope > button.primary");
-    if (actions)
-      $2("#task-footer").append(actions);
-    else if (primary)
-      $2("#task-footer").append(primary);
-    const note = desk.querySelector("template[data-term]");
-    $2("#task-footer").dataset.explanation = String(!!note);
-    if (note) {
-      const explainButton = document.createElement("button");
-      explainButton.id = "explain-task";
-      explainButton.className = "explain-button";
-      explainButton.textContent = "설명";
-      explainButton.setAttribute("aria-label", "왜 이렇게 계산하는지 설명 보기");
-      $2("#task-footer").prepend(explainButton);
-    }
-    const estimate = desk.querySelector(".equation");
-    if (estimate)
-      $2("#task-footer").prepend(estimate);
-    const settlement = desk.querySelector(".settlement-note");
-    if (settlement)
-      $2("#task-footer").prepend(settlement);
-    if (!state.course && state.phase === "working" && state.step === 3)
-      $2("#task-footer").prepend(desk.querySelector(".ledger"));
-    setView(view);
-    if (focus) {
-      const heading = desk.querySelector("h1, h2");
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-      desk.scrollTop = 0;
-    }
+  function renderLedger() {
+    const state = kernel.S, sum = runSummary(state), quote = sum.salary;
+    $("#ledger-body").innerHTML = `<p>같은 면적 열 집의 가상 아파트예요. 방문 횟수와 기초 예산은 게임 조건이며 법정 처리기한이나 요율이 아니에요.</p>
+  <dl>${[["운영 통장", sum.cash], ["기관 지급 준비액", sum.payrollReserved], ["업체 미지급금", sum.balances.미지급금], ["아직 못 받은 돈", sum.receivable], ["새 약속에 쓸 수 있는 돈", sum.available], ["이번 달 발생 비용", sum.expenses], ["이번 달 부과", sum.revenue]].map(([label, value]) => `<div><dt>${label}</dt><dd>${won(value)}</dd></div>`).join("")}</dl>
+  <details><summary>가람 씨의 확정 급여 자료</summary><p>2026년 12월, ${state.attendance === "LEAVE" ? "승인된 유급 연차" : "확인된 결근"} 자료예요. 본인 1명, 공제비율 100%, 비과세·상여·자녀 조정이 없는 가상 확정 자료만 사용해요.</p>
+  <dl><div><dt>세전 지급</dt><dd>${won(quote.gross)}</dd></div><div><dt>직원 공제</dt><dd>${won(quote.deductions)}</dd></div><div><dt>실수령</dt><dd>${won(quote.net)}</dd></div><div><dt>별도 사용자 보험</dt><dd>${won(quote.employerTotal)}</dd></div></dl>
+  <table><caption>직원에게서 공제할 돈</caption><tbody>${quote.workerLines.map((line) => `<tr><th>${line.label}</th><td>${won(line.amount)}</td></tr>`).join("")}</tbody></table>
+  <p>기관 지급 준비액은 실제 납부 고지나 납부기한을 계산한 값이 아니에요. 직원 공제와 별도 사용자 부담 의무를 보존하는 예시예요.</p></details>
+  <details><summary>같은 장부에 남은 전표 ${state.ledger.vouchers.length}건</summary>${state.ledger.vouchers.map((v) => `<h3>${v.kind} · ${v.description}</h3><p>${v.evidence}</p><dl>${v.debit.map((l) => `<div><dt>차변 ${l.account}</dt><dd>${won(l.amount)}</dd></div>`).join("")}${v.credit.map((l) => `<div><dt>대변 ${l.account}</dt><dd>${won(l.amount)}</dd></div>`).join("")}</dl>`).join("") || "<p>아직 처리한 업무가 없어요.</p>"}</details>
+  <p>이 화면은 첫 한 달 체험판이에요. 퇴직·연말정산 등 전체 과정 확장은 아직 이 판에 들어 있지 않아요. 새로 열면 새 판으로 시작해요.</p>
+  <p><a href="./bill-anatomy.html">고지서 해부 한 장 열기</a></p>`;
   }
-  kernel.on((event, action) => {
-    state = kernel.S;
-    if (event === "step" || event === "restore")
-      uiReady = false;
-    const movesOn = event === "reset" || event === "step" && (game.phase() !== renderedPhase || action.id === "pause" || action.id.startsWith("course:"));
-    if (movesOn)
-      view = "work";
-    if (event === "reset") {
-      uiReady = true;
-      inspectedHome = state.selected;
-      book = "house";
+  function render() {
+    const state = kernel.S, sum = runSummary(state);
+    const ending = state.outcome !== "playing";
+    document.documentElement.dataset.gaState = ready ? "ready" : state.paused ? "paused" : ending ? "ended" : "playing";
+    document.body.className = state.paused ? "paused" : state.outcome;
+    $("#pause").hidden = ready || ending;
+    $("#pause").textContent = state.paused ? "이어서" : "쉬기";
+    $("#pause").dataset.gaAction = "pause";
+    $("#money").hidden = ready;
+    $("#cash").textContent = won(sum.cash);
+    $("#reserved").textContent = won(sum.payrollReserved + sum.balances.미지급금);
+    $("#visits").textContent = `남은 방문 ${state.visits}회`;
+    $("#calendar").textContent = ready ? "12월, 마지막 업무" : "12월 월말 · 같은 아파트";
+    $("#availability").textContent = ready || ending || state.paused ? "" : `102호 외출까지 ${Math.max(0, state.residentLeaves - state.usedVisits)}회 · 현장 기회 ${Math.max(0, state.crewLeaves - state.usedVisits)}회`;
+    $("#situation").textContent = ready ? "이번 달 약속을 지켜요." : state.paused ? "잠깐 쉬어가기" : ending ? state.outcome === "won" ? "12월을 무사히 넘겼어요." : "이번 달에는 약속이 남았어요." : RUN_PLACES[state.lastEvent.actor].name;
+    $("#feedback").textContent = ready ? "월급과 약속한 일을 마치고 이번 달을 넘겨요. 먼저 청소를 마친 순옥 씨를 찾아가세요." : state.paused ? "돈도 방문도 그대로예요. 이어서 같은 일을 처리할 수 있어요." : state.cause || state.lastEvent.text;
+    $("#feedback").toggleAttribute("data-ga-cause", state.outcome === "lost");
+    $("#warning").hidden = ready || ending || state.paused || state.visits > 1 && sum.available >= 0;
+    $("#warning").textContent = sum.available < 0 ? `약속을 지키려면 ${won(-sum.available)}이 더 필요해요. 받지 못한 돈은 아직 쓸 수 없어요.` : state.visits === 0 ? "방문은 모두 썼어요. 준비된 지급·고지·대조를 마친 뒤 마감하세요." : "마지막 방문이에요. 방문을 넘기기 전에 남은 자료와 미납을 확인하세요.";
+    const legal = game.legalActions().filter((a) => !["wait", "pause"].includes(a.id));
+    $("#targets").innerHTML = ready || state.paused || ending ? "" : legal.filter((a) => a.id !== "close:month").map((a) => {
+      const p = RUN_PLACES[a.actor];
+      const preview = a.id === "promise:yard" ? `약속 뒤 여유 ${won(sum.available - 400000)}` : a.id === "settle:worker" ? won(sum.salary.net) : a.id === "issue:month" ? "보낸 뒤 추가 약속 불가" : "";
+      return `<button class="target" style="--x:${p.x}%;--y:${p.y}%" data-ga-world-object="${a.actor}" data-ga-action="${a.id}" data-type="${a.type}" data-ga-preview="${a.preview}" aria-label="${p.name} ${shortLabel[a.id]}" aria-description="${a.preview}"><strong>${p.name}</strong><small>${shortLabel[a.id]}</small>${preview ? `<small>${preview}</small>` : ""}</button>`;
+    }).join("");
+    $("#marks").innerHTML = ready ? "" : [
+      state.cleaningPaid ? ["cleaner", "대금 받았어요"] : null,
+      state.salaryPaid ? ["worker", "월급 도착"] : null,
+      state.collected ? ["resident", "지난달 미수 0원"] : state.usedVisits >= state.residentLeaves ? ["resident", "외출했어요"] : null,
+      state.extraPaid ? ["yard", "청소·지급 완료"] : state.extraPromised ? ["yard", "청소 완료 · 대금 대기"] : null
+    ].filter(Boolean).map(([actor, text]) => `<span class="world-mark ${state.lastEvent.actor === actor ? "changed" : ""}" style="--x:${RUN_PLACES[actor].x}%;--y:${RUN_PLACES[actor].y}%">${text}</span>`).join("");
+    $("#ceremony").hidden = !ending;
+    $("#ceremony").textContent = state.outcome === "won" ? "약속을 지킨 12월" : "누가 기다리고 있을까요?";
+    $("#global-actions").innerHTML = ready ? '<button class="primary" data-ga-ui="start" id="start">관리실 문 열기</button>' : state.paused ? '<button class="primary" data-ga-action="pause" data-ga-ui="resume">이어서 하기</button><button data-reset="same">새 판으로 시작</button>' : ending ? '<button class="primary" data-reset="same" data-ga-ui="reset">같은 상황 다시</button><button data-reset="new">다른 상황 해보기</button>' : confirmClose ? '<button class="primary" data-ga-action="close:month">남은 의무를 안고 마감</button><button id="cancel-close">돌아가기</button>' : `<button data-ga-action="wait" data-ga-preview="${state.visits ? "방문 1회를 쓰고 기회가 줄어듭니다" : "현재 준비된 상태로 이번 판을 끝냅니다"}">${state.visits ? "방문 1회 넘기기" : "방문을 끝내고 마감"}</button>${state.cleaningPaid ? '<button id="review-close">마감 살펴보기</button>' : ""}`;
+    if (confirmClose && !ending) {
+      $("#situation").textContent = "이 상태로 12월을 마칠까요?";
+      $("#feedback").textContent = `월급 ${state.salaryPaid ? "지급 완료" : "미지급"} · 추가 청소 ${state.extraPromised ? state.extraPaid ? "지급 완료" : "대금 미지급" : "약속 없음"} · 고지 ${state.assessed ? "완료" : "전"} · 입출금 대조 ${state.reconciled ? "완료" : "전"}. 아직 못 받은 ${won(sum.receivable)}은 장부에 남아요.`;
     }
-    if (state.phase === "working" && state.step === 1)
-      inspectedHome = state.selected;
-    if (event === "step" && action.id.startsWith("home:"))
-      renderWorld2();
-    focusPending ||= movesOn;
-    fullRenderPending ||= !action || !/^(power|water):/.test(action.id);
-    if (renderQueued)
-      return;
-    renderQueued = true;
-    requestAnimationFrame(() => {
-      state = kernel.S;
-      const active = document.activeElement;
-      const id = active?.matches("select,input") ? active.id : "";
-      const term = active?.matches("summary") ? active.parentElement.dataset.courseTerm : "";
-      const focusScope = active?.closest("#home-picker") ? "#home-picker " : "";
-      const selector = active?.matches(":focus-visible") && active.dataset ? Object.entries(active.dataset).find(([key]) => ["cleaning", "reserve", "late", "home", "action"].includes(key)) : undefined;
-      const scroll = desk.scrollTop;
-      if (fullRenderPending)
-        render(focusPending);
-      else {
-        renderWorld2();
-      }
-      if (!focusPending && id)
-        $2("#" + id)?.focus({ preventScroll: true });
-      else if (!focusPending && selector)
-        $2(`${focusScope}[data-${selector[0]}="${selector[1]}"]`)?.focus({ preventScroll: true });
-      else if (!focusPending && term)
-        $2(`[data-course-term="${term}"] > summary`)?.focus({ preventScroll: true });
-      if (!focusPending && state.course)
-        desk.scrollTop = scroll;
-      renderQueued = false;
-      fullRenderPending = false;
-      focusPending = false;
-    });
+    fitScene();
+    paint();
+    if ($("#ledger").open)
+      renderLedger();
+  }
+  kernel.on((event) => {
+    if (event === "step") {
+      ready = false;
+      const place = RUN_PLACES[kernel.S.lastEvent.actor];
+      destination = { x: 155, y: place.y * 4 - 10 };
+    } else {
+      position = { x: 155, y: 356 };
+      destination = { ...position };
+    }
+    confirmClose = false;
+    render();
   });
   document.addEventListener("click", (event) => {
-    const target = event.target.closest("button");
-    if (!target)
+    const button = event.target.closest("button");
+    if (!button)
       return;
-    if (target.id === "info" || target.id === "explain-task") {
-      const note = target.id === "explain-task" ? desk.querySelector("template[data-term]") : null;
-      $2("#general-help").hidden = !!note;
-      $2("#context-explanation").hidden = !note;
-      $2("#about-title").textContent = note ? note.dataset.term : "도움말과 사실 근거";
-      if (note)
-        $2("#context-explanation").replaceChildren(note.content.cloneNode(true));
-      $2("#about-dialog").showModal();
-      return;
-    }
-    if (target.id === "close-info") {
-      $2("#about-dialog").close();
-      return;
-    }
-    if (target.dataset.panel) {
-      if (target.id === "map-selection")
-        book = "house";
-      setView(target.dataset.panel, true);
-      return;
-    }
-    if (target.dataset.ledger) {
-      book = target.dataset.ledger;
-      setView("ledger");
-      return;
-    }
-    if (target.id === "pause") {
-      game.step("pause");
-      return;
-    }
-    for (const key of ["home", "cleaning", "reserve", "late"]) {
-      if (target.dataset[key] !== undefined) {
-        if (key === "home") {
-          inspectedHome = Number(target.dataset.home);
-          if (state.phase === "working" && state.step === 1)
-            game.step(`home:${inspectedHome}`);
-          else
-            renderWorld2();
-          book = "house";
-          setView(state.phase === "working" && state.step === 1 ? "work" : "ledger", true);
-          $2("#home-picker")?.querySelector(`[data-home="${inspectedHome}"]`)?.focus({ preventScroll: true });
-        } else
-          game.step(`${key}:${target.dataset[key]}`);
-        return;
+    if (button.dataset.gaAction) {
+      const id = button.dataset.gaAction;
+      if (game.step(id)) {
+        const replacement = [...document.querySelectorAll("[data-ga-action]")].find((node) => node.dataset.gaAction === id);
+        (replacement || $("#situation")).focus({ preventScroll: true });
       }
-    }
-    if (target.dataset.adjust) {
-      const [key, delta] = target.dataset.adjust.split(":");
-      const input = $2("#" + key);
-      input.value = String(Math.min(Number(input.max), Math.max(0, Number(input.value) + Number(delta))));
-      game.step(`${key}:${input.value}`);
       return;
     }
-    const action = target.dataset.action;
-    if (!action)
-      return;
-    if (action === "c:post:1" && !$2("#voucher-amount").checkValidity()) {
-      $2("#voucher-amount").reportValidity();
-      return;
-    }
-    if (action === "start") {
-      uiReady = false;
-      view = "work";
-      render(true);
-      return;
-    }
-    if (action === "restart" || action === "replay") {
-      if ($2("#about-dialog").open)
-        $2("#about-dialog").close();
-      seed = action === "restart" ? 1 : seed + 1;
+    if (button.dataset.reset) {
+      if (button.dataset.reset === "new")
+        seed++;
+      ready = false;
       game.reset(seed);
-    } else
-      game.step(action);
-  });
-  document.addEventListener("input", (event) => {
-    if (state.phase !== "working" || state.paused)
-      return;
-    const key = event.target.id;
-    if (key !== "power" && key !== "water")
-      return;
-    game.step(`${key}:${event.target.value}`);
-  });
-  document.addEventListener("change", (event) => {
-    if (event.target.dataset.courseField) {
-      const action = `${event.target.dataset.courseField}:${event.target.value}`;
-      if (game.legalActions().some((item) => item.id === action)) {
-        event.target.setCustomValidity("");
-        game.step(action);
-      } else
-        event.target.setCustomValidity("이 연습의 범위 안에서 입력해 주세요.");
+      render();
       return;
     }
-    if (event.target.id === "collect-old") {
-      game.step(`collect:${event.target.checked}`);
-      $2("#collect-old").focus({ preventScroll: true });
-    }
-    if (event.target.id === "ledger-home") {
-      inspectedHome = Number(event.target.value);
-      if (state.phase === "working" && state.step === 1)
-        game.step(`home:${inspectedHome}`);
-      else
-        renderWorld2();
-      $2("#ledger-home").focus({ preventScroll: true });
+    switch (button.id) {
+      case "start":
+        ready = false;
+        render();
+        break;
+      case "book":
+        renderLedger();
+        $("#ledger").showModal();
+        break;
+      case "close-book":
+        $("#ledger").close();
+        break;
+      case "review-close":
+        confirmClose = true;
+        render();
+        break;
+      case "cancel-close":
+        confirmClose = false;
+        render();
+        break;
     }
   });
+  $("#situation").tabIndex = -1;
   document.addEventListener("keydown", (event) => {
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+    if ($("#ledger").open)
       return;
-    if ($2("#about-dialog").open)
-      return;
-    if (event.key === "Escape" && view === "ledger") {
-      event.preventDefault();
-      setView("work");
-      return;
-    }
-    if (event.target.closest("input,select,textarea"))
-      return;
-    if (event.key === "Escape" && !uiReady && state.phase !== "ended") {
+    if (event.key === "Escape" && !ready && game.status() === "playing") {
       event.preventDefault();
       game.step("pause");
-    } else if (event.key === "Enter" && uiReady && !event.target.closest("button,a,summary")) {
-      event.preventDefault();
-      uiReady = false;
-      view = "work";
-      render(true);
-    } else if (event.key.toLowerCase() === "r" && state.paused) {
-      event.preventDefault();
-      seed = 1;
+    }
+    if (event.key.toLowerCase() === "r" && (kernel.S.paused || game.status() !== "playing")) {
+      ready = false;
       game.reset(seed);
     }
+    if ((event.key === "Enter" || event.key === " ") && ready && event.target === document.body) {
+      event.preventDefault();
+      ready = false;
+      render();
+    }
   });
-  window.addEventListener("resize", () => setView(view));
-  var requestedCourse = new URLSearchParams(location.search).get("course");
-  if (COURSE_ORDER.includes(requestedCourse))
-    game.step(`course:open:${requestedCourse}`);
+  game.reset(seed);
   render();
-  window.__GA_READY__ = true;
-  if (!new URLSearchParams(location.search).has("fast"))
-    startWorldAnimation(() => ({ state, uiReady, inspectedHome }));
+  new ResizeObserver(fitScene).observe($("#world"));
+  function animate(now) {
+    if (now - lastPaint > 32 && !document.hidden && !ready && !kernel.S.paused) {
+      const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const distance = Math.hypot(destination.x - position.x, destination.y - position.y);
+      const amount = Math.min(1, (now - lastPaint) * 0.22 / Math.max(1, distance));
+      position = reduced ? { ...destination } : { x: position.x + (destination.x - position.x) * amount, y: position.y + (destination.y - position.y) * amount };
+      frame = Math.floor(now / 400);
+      lastPaint = now;
+      paint();
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
 })();
 </script>
 </body>
