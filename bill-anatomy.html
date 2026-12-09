@@ -215,6 +215,7 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
 .facts > div + div { margin-top: var(--sp-4); }
 .facts dt { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 700; color: var(--green); }
 .facts dt::before, .dots li::before { content: ""; flex: none; width: var(--sp-2); height: var(--sp-2); background: var(--clay); }
+.facts dd > * + * { margin-top: var(--sp-3); }
 .terms a {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-3); align-items: center;
   min-height: var(--tap); padding-block: var(--sp-2); border-bottom: var(--rule);
@@ -287,6 +288,8 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
 .reference-fold > summary::-webkit-details-marker { display:none; }
 .gloss-group > summary { display:block; min-height:var(--tap); padding:var(--sp-4) 0; }
 .gloss-group > summary h3 { display:inline; border:0; padding:0; }
+.gloss-group > summary::after { content:"펼치기 +"; float:right; font-size:var(--fs-sm); color:var(--clay); }
+.gloss-group[open] > summary::after { content:"접기 -"; }
 .gloss-group + .gloss-group { margin-top:var(--sp-3); }
 .reference-fold .sec-intro { margin-top:var(--sp-4); }
 .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); column-gap: var(--sp-7); }
@@ -373,7 +376,9 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
     <rect class="px-line" x="1" y="19" width="16" height="1"/>
   </svg>
   <p>예시 고지서의 줄을 누르면 <b>무슨 돈</b>인지, <b>누가 내는지</b>, <b>왜 따로 나뉘는지</b>, 교재에서는 <b>뭐라고 부르는지</b> 펼쳐져요.</p>
+  <p>일반관리비 줄과 합계 줄에는 수업 목표(급여·퇴직·전표)에 맞춘 말도 이어 두었어요.<span class="no-print"> 관리소장 게임에서 연습해 보는 링크도 함께 있어요.</span></p>
   <a class="jump no-print" href="#glossary">교재 말 사전으로 가기</a>
+  <a class="jump no-print" href="#course-glossary">수업 말 사전으로 가기</a>
 </header>
 
 <main>
@@ -440,11 +445,37 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
             <div><dt>무슨 돈</dt><dd>관리사무소를 꾸려 가는 데 드는 돈이에요. 직원 급여 같은 인건비와 사무실 운영비가 들어 있어요.</dd></div>
             <div><dt>누구 부담</dt><dd>이 예시에서는 현재 거주자가 부담하는 것으로 잡았어요. 실제 부담과 정산은 관리규약과 계약을 함께 확인해요.</dd></div>
             <div><dt>왜 나뉨</dt><dd>단지 전체를 위한 일이라 관리규약이 정한 기준으로 나눠요. 이 예시는 공급면적 기준이에요. 직원에게 언젠가 줄 퇴직급여도 퇴직하는 달에 한꺼번에 걷지 않고, 달마다 나눠 이 줄의 인건비에 담아요. 직접 고용한 직원을 가정한 예시예요.</dd></div>
+            <div><dt>인건비 속</dt><dd>
+              <p>이 줄에 담기는 인건비는 관리사무소 직원의 통장에 찍히는 월급과 같은 숫자가 아니에요. 같은 급여를 직원 쪽과 단지 쪽에서 따로 셈해요.</p>
+              <p class="eq"><span class="small">직원이 받는 돈</span><br>지급총액 − 직원 공제 = 실수령액</p>
+              <p class="eq"><span class="small">단지가 쓰는 돈</span><br>지급총액 + 사업주 부담 보험료 + 퇴직급여 월별 비용 등 = 인건비</p>
+              <ul class="dots">
+                <li><span><b>지급총액</b>은 기본급에 수당을 더하고 근태를 반영한 금액이에요. 세금과 보험료를 떼기 전이에요.</span></li>
+                <li><span><b>직원 공제</b>는 직원 몫의 국민연금·건강보험·장기요양보험·고용보험과 소득세·지방소득세예요. 월급에서 떼어 잠시 맡아 두었다가 기관에 내요. 장부 이름은 예수금이고, 단지의 비용에 한 번 더 더하지 않아요.</span></li>
+                <li><span><b>사업주 부담 보험료</b>는 직원을 고용한 단지가 따로 더 내는 국민연금·건강보험·장기요양보험·고용보험·산재보험이에요. 직원 월급에서 빼지 않아요.</span></li>
+                <li><span>그래서 <b>실수령액은 인건비 전체가 아니에요.</b> 고지서에는 직원 한 사람의 실수령액이 아니라 단지가 쓴 비용이 집마다 나뉘어 담겨요.</span></li>
+              </ul>
+            </dd></div>
             <div><dt>교재 말</dt><dd><ul class="terms">
               <li><a href="#g-severance"><b>퇴직(급여)충당금 / 월별계상</b><span>퇴직급여를 달마다 나눠 비용으로 잡기</span></a></li>
               <li><a href="#g-equal"><b>균등부과원칙 / 공평부과원칙</b><span>기간과 기준에 맞춰 공평하게 부담</span></a></li>
               <li><a href="#g-manager"><b>관리주체</b><span>관리 업무를 맡는 법령상의 주체</span></a></li>
             </ul></dd></div>
+            <div><dt>수업 말</dt><dd><ul class="terms">
+              <li><a href="#c-labor"><b>일반관리비 · 인건비</b><span>급여·수당·사업주 보험료·퇴직 비용이 담기는 곳</span></a></li>
+              <li><a href="#c-net"><b>실수령액</b><span>지급총액에서 직원 공제를 뺀, 직원에게 보내는 돈</span></a></li>
+              <li><a href="#c-held"><b>예수금</b><span>직원 공제처럼 잠시 맡았다가 내는 돈</span></a></li>
+              <li><a href="#c-provision"><b>퇴직급여충당금 · 퇴직급여충당부채</b><span>교재의 충당금과 공식 서식의 부채 이름</span></a></li>
+            </ul></dd></div>
+            <div class="no-print"><dt>게임 연습</dt><dd>
+              <ul class="terms">
+                <li><a href="manager-game.html?course=payroll"><b>A · 직원 월급날</b><span>근태와 수당, 보험과 세금 공제, 실수령액, 인건비 기록</span></a></li>
+                <li><a href="manager-game.html?course=retirement"><b>B · 퇴직자 처리</b><span>지급 자격과 평균임금, 쌓아 둔 충당부채로 지급하기</span></a></li>
+                <li><a href="manager-game.html?course=accounting"><b>C · 전표부터 수납</b><span>급여와 다른 비용을 전표로 넣고 마감한 뒤 부과하기</span></a></li>
+                <li><a href="https://soavril.github.io/apt-fee-game/" target="_blank" rel="noopener noreferrer"><b>게시된 주소에서 열기</b><span>게임 파일이 옆에 없을 때 써요. 인터넷이 필요해요</span></a></li>
+              </ul>
+              <p class="small">게임 링크는 게임 파일(<code>manager-game.html</code>)이 이 파일과 같은 폴더나 같은 웹 주소에 있을 때 열려요. 이 파일 하나만 내려받았다면 게임 파일도 같은 폴더에 받아 두면 돼요. 이 설명은 게임 파일 없이도 그대로 읽을 수 있어요.</p>
+            </dd></div>
           </dl>
           <p class="cite">근거: 공동주택관리법 시행령 제23조 제1항, 별표 2</p>
         </div>
@@ -785,6 +816,12 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
               <li><a href="#g-apt"><b>공동주택회계</b><span>단지의 돈과 운영을 정리해서 알려 주는 회계</span></a></li>
               <li><a href="#g-nonprofit"><b>비영리성 / 공공성</b><span>이익이 아니라 공동생활의 유지·관리가 목적</span></a></li>
             </ul></dd></div>
+            <div><dt>수업 말</dt><dd><ul class="terms">
+              <li><a href="#c-assess"><b>관리비 산출 · 부과</b><span>비용을 기준대로 나눠 집마다 받을 금액을 알리는 일</span></a></li>
+            </ul></dd></div>
+            <div class="no-print"><dt>게임 연습</dt><dd><ul class="terms">
+              <li><a href="manager-game.html?course=accounting"><b>C · 전표부터 수납</b><span>한 달 비용을 전표로 모아 마감하고 집마다 부과하기. 게임 파일 필요</span></a></li>
+            </ul></dd></div>
           </dl>
           <p class="cite">근거: 국토교통부 고시 「공동주택 회계처리기준」 제4조</p>
         </div>
@@ -804,6 +841,13 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
             <div><dt>교재 말</dt><dd><ul class="terms">
               <li><a href="#g-position"><b>재정상태</b><span>한 시점에 가진 돈, 받을 돈, 줄 돈</span></a></li>
               <li><a href="#g-value"><b>화폐가치의 증감</b><span>입금하면 미수금이 줄고 예금이 늘어요</span></a></li>
+            </ul></dd></div>
+            <div><dt>수업 말</dt><dd><ul class="terms">
+              <li><a href="#c-receivable"><b>미수관리비 · 수납</b><span>공식 재무상태표 서식에서 쓰는 이름과, 실제로 받는 일</span></a></li>
+              <li><a href="#c-overdue"><b>체납 · 연체료수입</b><span>납부 기한이 지난 미납과, 관리규약에 따라 따로 보는 연체료</span></a></li>
+            </ul></dd></div>
+            <div class="no-print"><dt>게임 연습</dt><dd><ul class="terms">
+              <li><a href="manager-game.html?course=accounting"><b>C · 전표부터 수납</b><span>부과한 돈과 받은 돈을 맞추고 남은 미수관리비 살피기. 게임 파일 필요</span></a></li>
             </ul></dd></div>
           </dl>
         </div>
@@ -825,6 +869,13 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
               <li><a href="#g-closing"><b>월말결산 / 결산보고서</b><span>기간의 기록을 정리해 설명하는 일과 그 보고서</span></a></li>
               <li><a href="#g-acct"><b>회계</b><span>기록을 바탕으로 돈의 상태와 흐름을 설명하는 일</span></a></li>
               <li><a href="#g-fin"><b>재무회계</b><span>돈의 상태를 이해관계자에게 보여 주는 회계</span></a></li>
+            </ul></dd></div>
+            <div><dt>수업 말</dt><dd><ul class="terms">
+              <li><a href="#c-voucher"><b>입금·출금·대체 전표</b><span>수납 같은 거래를 날짜·계정·금액·증빙으로 묶은 기록</span></a></li>
+              <li><a href="#c-close"><b>월마감 · 월별 재무제표</b><span>한 달의 증빙·전표·잔액을 맞추고 마무리하는 일</span></a></li>
+            </ul></dd></div>
+            <div class="no-print"><dt>게임 연습</dt><dd><ul class="terms">
+              <li><a href="manager-game.html?course=accounting"><b>C · 전표부터 수납</b><span>입금 전표로 수납을 적고 월별 기록까지 마무리하기. 게임 파일 필요</span></a></li>
             </ul></dd></div>
           </dl>
           <p class="cite">근거: 국토교통부 고시 「공동주택 회계처리기준」 제4조·제41조</p>
@@ -884,21 +935,28 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
       <h3><span>4</span>장부에 적은 의무와 통장에 있는 돈</h3>
       <p>직원이 일한 기간만큼 퇴직급여를 달마다 나눠 비용으로 잡아요. 이것이 월별계상이에요. 이렇게 장부에 쌓인 ‘줘야 할 의무’를 교재는 퇴직급여충당금, 회계에서는 퇴직급여충당부채라고도 불러요.</p>
       <dl class="pair">
-        <div><dt>장부: 퇴직급여충당부채</dt><dd>언젠가 줘야 할 의무를 적은 숫자</dd></div>
-        <div><dt>통장: 퇴직급여 예금</dt><dd>실제로 마련해 둔 돈</dd></div>
+        <div><dt>장부: 퇴직급여충당부채</dt><dd>언젠가 줘야 할 의무를 적은 숫자. 공식 재무상태표 서식의 부채 이름이에요.</dd></div>
+        <div><dt>통장: 퇴직급여충당예치금</dt><dd>퇴직급여를 주려고 실제로 예치해 둔 돈. 공식 재무상태표 서식의 자산 이름이에요.</dd></div>
       </dl>
       <p>장부에 의무를 적는 것과 통장에 돈을 마련해 두는 것은 서로 다른 일이에요. 장부의 숫자가 곧 통장 잔액은 아니에요.</p>
       <p>퇴직할 때는 준비해 둔 금액에서 지급해요. 그달에 같은 비용을 또 걷으면 두 번 부담하게 돼요.</p>
       <p>장기수선충당금은 이름에 ‘충당’이 같이 들어갈 뿐, 직원 퇴직급여에 쓰는 돈이 아니에요. 실제 금액과 지급 자격은 고용 형태, 일한 기간, 퇴직연금 같은 조건에 따라 달라요.</p>
-      <p class="jumps no-print"><a href="#row-general">일반관리비 줄 보기</a></p>
+      <p>달마다 비용으로 잡는 일, 돈을 예치하는 일, 퇴직할 때 지급하는 일은 장부와 통장에서 움직이는 것이 서로 달라요.</p>
+      <ol class="path">
+        <li><span><b>달마다 비용으로 잡을 때</b> 비용과 퇴직급여충당부채가 함께 늘어요. 이 비용이 일반관리비의 인건비에 담겨요. 통장의 돈은 이 일만으로는 그대로예요.</span></li>
+        <li><span><b>돈을 따로 예치할 때</b> 통장의 예금 일부가 퇴직급여충당예치금으로 자리를 옮겨요. 비용이 새로 생기지 않고 부채도 그대로예요.</span></li>
+        <li><span><b>퇴직해서 지급할 때</b> 쌓아 둔 퇴직급여충당부채가 줄고, 예치해 둔 돈이나 예금에서 실제로 돈이 나가요. 쌓아 둔 금액이 모자라면 그 차액만 그달 비용이 돼요.</span></li>
+      </ol>
+      <p class="jumps no-print"><a href="#row-general">일반관리비 줄 보기</a><a href="#c-deposit">수업 말 사전의 퇴직급여충당예치금</a><a href="manager-game.html?course=retirement">게임 B · 퇴직자 처리 (게임 파일 필요)</a></p>
     </li>
     <li>
       <h3><span>5</span>부과와 수납</h3>
       <p>부과는 받을 금액을 계산해서 알리는 일이고, 수납은 실제로 돈을 받는 일이에요. 이 고지서는 부과를 알리는 종이예요.</p>
       <p class="eq">부과한 금액 − 수납한 금액 = 아직 못 받은 돈(미수금)</p>
       <p>고지서를 보내도 통장 잔액은 바로 늘지 않아요. 미수금을 나중에 받으면 다시 부과하지 않고 미수금을 줄여요.</p>
+      <p>공동주택 회계처리기준의 재무상태표 서식은 고지하고 아직 받지 못한 관리비를 ‘미수관리비’라고 적어요. 발생했지만 아직 부과하지 않은 금액인 ‘미부과관리비’와는 다른 줄이에요.</p>
       <p>교재의 월말결산은 달마다 비용, 부과, 수납을 정리하는 일과 이어져요. 회계연도 말에 하는 결산과는 구분해요.</p>
-      <p class="jumps no-print"><a href="#row-total">이번 달 부과액 줄 보기</a><a href="#row-payable">납부하실 금액 줄 보기</a></p>
+      <p class="jumps no-print"><a href="#row-total">이번 달 부과액 줄 보기</a><a href="#row-payable">납부하실 금액 줄 보기</a><a href="manager-game.html?course=accounting">게임 C · 전표부터 수납 (게임 파일 필요)</a></p>
     </li>
   </ol>
 </section>
@@ -1136,8 +1194,203 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
       <div class="term" id="g-severance" data-term="퇴직(급여)충당금 / 월별계상">
         <dt>퇴직(급여)충당금 / 월별계상</dt>
         <dd>퇴직급여를 줄 의무를 달마다 나눠 비용으로 잡는 것이에요.</dd>
-        <dd class="where"><b>고지서에서는</b> 일반관리비 줄의 인건비 안에 있어요. 장부의 퇴직급여충당부채와 통장의 예금은 따로 봐요.</dd>
+        <dd class="where"><b>고지서에서는</b> 일반관리비 줄의 인건비 안에 있어요. 장부의 퇴직급여충당부채와 통장의 예금은 따로 봐요. 공식 재무상태표 서식은 쌓인 의무를 퇴직급여충당부채, 따로 예치한 돈을 퇴직급여충당예치금이라고 적어요.</dd>
+        <dd class="no-print"><a class="back" href="#c-provision">수업 말 사전에서 이어 보기</a></dd>
         <dd class="no-print"><a class="back" href="#row-general">일반관리비 줄 보기</a></dd>
+      </div>
+    </dl>
+  </details>
+</details>
+
+<details class="sec reference-fold" id="course-glossary" aria-labelledby="course-gloss-title">
+  <summary><h2 id="course-gloss-title">수업 말 사전</h2></summary>
+  <p class="sec-intro">공개된 수업 목표 세 가지(급여, 퇴직, 회계)를 따라 그 일에 나오는 말을 모았어요. 교재 사진에 있던 말이 아니라서 수업에서 쓰는 표현과 조금 다를 수 있어요. 쉬운 뜻과, 실제 일에서 어느 서류에 나오는지만 짧게 적었어요. 요율과 계산은 여기 적지 않았고, 관리소장 게임의 직원 업무 A·B·C에서 연습해요.</p>
+  <p class="sec-intro small no-print">묶음마다 있는 게임 링크는 게임 파일(<code>manager-game.html</code>)이 이 파일과 같은 폴더나 같은 웹 주소에 있을 때 열려요. 게임 파일이 없어도 이 사전은 그대로 읽을 수 있어요.</p>
+
+  <details class="gloss-group">
+    <summary><h3>급여와 4대보험</h3></summary>
+    <p class="jumps no-print"><a href="manager-game.html?course=payroll">게임 A · 직원 월급날 (게임 파일 필요)</a><a href="#row-general">일반관리비 줄 보기</a></p>
+    <dl class="gloss">
+      <div class="term" id="c-base" data-course-term="base">
+        <dt>기본급</dt>
+        <dd>근로계약에서 정한 기본 임금이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 근로계약서와 급여명세서에서 확인해요.</dd>
+      </div>
+      <div class="term" id="c-ordinary" data-course-term="ordinary">
+        <dt>통상임금</dt>
+        <dd>정해진 근로의 대가로 정기적·일률적으로 주기로 한 임금이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 연장·야간·휴일 가산수당의 기준을 확인할 때 써요.</dd>
+      </div>
+      <div class="term" id="c-overtime" data-course-term="overtime">
+        <dt>연장·야간·휴일근로수당</dt>
+        <dd>정해진 조건의 추가 근로에 붙는 임금과 가산액이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 근태대장의 시간과 급여명세서의 제수당을 맞춰 봐요.</dd>
+      </div>
+      <div class="term" id="c-attendance" data-course-term="attendance">
+        <dt>근태 · 연차유급휴가</dt>
+        <dd>근태는 출근·결근·휴가 기록이에요. 법정 연차는 임금을 받으면서 쉬는 휴가예요.</dd>
+        <dd class="where"><b>실무에서는</b> 급여를 마감하기 전에 근태대장과 휴가 승인서를 맞춰요.</dd>
+      </div>
+      <div class="term" id="c-pension" data-course-term="pension">
+        <dt>국민연금</dt>
+        <dd>노후 등에 대비하는 사회보험이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 보험 고지서에서 결정된 기준소득월액과 직원·사업주 부담액을 확인해요.</dd>
+      </div>
+      <div class="term" id="c-health" data-course-term="health">
+        <dt>건강보험 · 장기요양보험</dt>
+        <dd>진료와 장기요양에 대비하는, 서로 다른 두 보험이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 같이 고지돼도 급여명세서의 공제 줄은 따로 적어요.</dd>
+      </div>
+      <div class="term" id="c-employment" data-course-term="employment">
+        <dt>고용보험</dt>
+        <dd>실업급여와 고용안정 등에 필요한 보험이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 직원 공제분과, 사업주만 부담하는 부분을 나눠서 봐요.</dd>
+      </div>
+      <div class="term" id="c-accident" data-course-term="accident">
+        <dt>산재보험</dt>
+        <dd>업무상 재해 등에 대비하는 보험이에요. 일반 근로자라면 보험료를 사업주가 부담해요.</dd>
+        <dd class="where"><b>실무에서는</b> 직원 월급에서 빼지 않아요. 사업주 보험 고지서에서 확인해요.</dd>
+      </div>
+      <div class="term" id="c-withholding" data-course-term="withholding">
+        <dt>근로소득 간이세액</dt>
+        <dd>월급과 가족 조건에 맞는 표에서 찾아, 월급을 줄 때 미리 떼는 소득세예요.</dd>
+        <dd class="where"><b>실무에서는</b> 급여를 계산할 때 간이세액표와 원천징수 자료를 확인해요.</dd>
+      </div>
+      <div class="term" id="c-localTax" data-course-term="localTax">
+        <dt>지방소득세 특별징수</dt>
+        <dd>소득세를 원천징수할 때 지방소득세도 함께 거두어 납부하는 일이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 월급 총액이 아니라 원천징수한 소득세를 기준으로 확인해요.</dd>
+      </div>
+      <div class="term" id="c-net" data-course-term="net">
+        <dt>실수령액</dt>
+        <dd>지급총액에서 직원 공제를 뺀 뒤 직원에게 보내는 금액이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 급여명세서의 지급·공제 합계와 이체확인서를 맞춰요. 단지가 쓴 인건비 전체와는 다른 금액이에요.</dd>
+        <dd class="no-print"><a class="back" href="#row-general">일반관리비 줄 보기</a></dd>
+      </div>
+      <div class="term" id="c-yearEnd" data-course-term="yearEnd">
+        <dt>연말정산</dt>
+        <dd>한 해 동안 미리 낸 근로소득세와 최종 결정세액의 차이를 맞추는 일이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 공제자료와 근로소득 원천징수영수증에서 확인해요. 더 냈으면 돌려받고, 덜 냈으면 더 내요.</dd>
+      </div>
+      <div class="term" id="c-labor" data-course-term="labor">
+        <dt>일반관리비 · 인건비</dt>
+        <dd>관리사무직 직원의 급여·수당·사업주 보험료·퇴직 비용 등이 담기는 곳이에요.</dd>
+        <dd class="where"><b>고지서에서는</b> 일반관리비 줄에 있어요. 직원별 실수령액이 아니라 단지가 쓴 비용으로 이어져요.</dd>
+        <dd class="no-print"><a class="back" href="#row-general">일반관리비 줄 보기</a></dd>
+      </div>
+    </dl>
+  </details>
+
+  <details class="gloss-group">
+    <summary><h3>퇴직</h3></summary>
+    <p class="jumps no-print"><a href="manager-game.html?course=retirement">게임 B · 퇴직자 처리 (게임 파일 필요)</a><a href="#row-general">일반관리비 줄 보기</a></p>
+    <dl class="gloss">
+      <div class="term" id="c-scheduled" data-course-term="scheduled">
+        <dt>소정근로시간 · 계속근로기간</dt>
+        <dd>약정한 근로시간과, 근로관계가 이어진 기간이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 퇴직금을 받을 자격을 볼 때 근로계약서와 재직 이력에서 확인해요.</dd>
+      </div>
+      <div class="term" id="c-average" data-course-term="average">
+        <dt>평균임금</dt>
+        <dd>사유가 생긴 날 전 3개월의 산입 임금을 같은 기간의 달력일수로 나눈 하루치 금액이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 퇴직금 산정 자료에서 제외 기간과 통상임금 하한도 함께 확인해요.</dd>
+      </div>
+      <div class="term" id="c-retirement" data-course-term="retirement">
+        <dt>퇴직금</dt>
+        <dd>요건을 갖춘 직원이 퇴직할 때 계속근로기간에 따라 받는 급여예요.</dd>
+        <dd class="where"><b>실무에서는</b> 공식 운영성과표 서식의 인건비 항목에도 이 이름이 있어요. 고지서에서는 일반관리비 줄의 인건비로 이어져요.</dd>
+        <dd class="no-print"><a class="back" href="#row-general">일반관리비 줄 보기</a></dd>
+      </div>
+      <div class="term" id="c-provision" data-course-term="provision">
+        <dt>퇴직급여충당금 · 퇴직급여충당부채</dt>
+        <dd>교재의 충당금은 장부에 미리 반영해 둔 퇴직급여 지급 의무와 이어져요. 공식 재무상태표 서식의 부채 이름은 퇴직급여충당부채예요.</dd>
+        <dd class="where"><b>실무에서는</b> 달마다의 비용과 앞으로 지급할 부채를 장부에 적어요. 실제 예금과는 다른 숫자예요.</dd>
+        <dd class="no-print"><a class="back" href="#g-severance">교재 말 사전의 퇴직(급여)충당금 보기</a></dd>
+      </div>
+      <div class="term" id="c-deposit" data-course-term="deposit">
+        <dt>퇴직급여충당예치금</dt>
+        <dd>퇴직급여를 지급하려고 실제로 예치해 둔 자산이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 재무상태표의 투자자산에서 확인해요. 부채를 적었다고 예금이 생기지는 않아요.</dd>
+      </div>
+      <div class="term" id="c-irp" data-course-term="irp">
+        <dt>IRP · 개인형퇴직연금</dt>
+        <dd>퇴직급여를 이전받는 개인 계정이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 퇴직급여를 지급하기 전에 지정한 계정과, 이전하지 않아도 되는 예외에 해당하는지 확인해요.</dd>
+      </div>
+      <div class="term" id="c-retirementTax" data-course-term="retirementTax">
+        <dt>퇴직소득세 · 과세이연</dt>
+        <dd>퇴직소득세는 퇴직소득에 붙는 세금이에요. 과세이연은 세금 내는 때를 뒤로 미루는 것이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 퇴직소득 원천징수 서류에서 확인해요. 미룬다고 세금이 없어지는 것은 아니에요. 달마다 월급에서 떼는 근로소득세와는 다른 세금이에요.</dd>
+      </div>
+      <div class="term" id="c-pensionType" data-course-term="pensionType">
+        <dt>DB · DC</dt>
+        <dd>둘 다 퇴직연금이에요. DB는 받을 급여를 정하는 기준이, DC는 사업주가 낼 부담금의 기준이 미리 정해져 있어요.</dd>
+        <dd class="where"><b>실무에서는</b> 퇴직연금 규약에서 확인해요. 퇴직금제도의 산식과 섞지 않아요.</dd>
+      </div>
+    </dl>
+  </details>
+
+  <details class="gloss-group">
+    <summary><h3>전표와 마감, 부과와 수납</h3></summary>
+    <p class="jumps no-print"><a href="manager-game.html?course=accounting">게임 C · 전표부터 수납 (게임 파일 필요)</a><a href="#row-total">이번 달 부과액 줄 보기</a></p>
+    <dl class="gloss">
+      <div class="term" id="c-transaction" data-course-term="transaction">
+        <dt>회계상 거래</dt>
+        <dd>재산이나 의무에 생긴 변화를 돈으로 기록하는 일이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 돈이 오간 일뿐 아니라, 일이 끝났지만 아직 주지 않은 비용도 장부에 담아요. 이행도 지급 의무도 없는 발주 초안은 아직 적지 않아요.</dd>
+      </div>
+      <div class="term" id="c-voucher" data-course-term="voucher">
+        <dt>입금·출금·대체 전표</dt>
+        <dd>거래의 날짜·계정·금액·증빙을 묶은 기록이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 거래마다 증빙을 붙여 전표로 남겨요. 관리소장 게임은 밖에서 들어온 수납을 입금, 보낸 돈을 출금, 돈이 오가지 않는 거래를 대체 전표로 나눠요. 회계 프로그램마다 메뉴와 나누는 방식은 다를 수 있어요.</dd>
+      </div>
+      <div class="term" id="c-debitCredit" data-course-term="debitCredit">
+        <dt>차변 · 대변</dt>
+        <dd>한 거래를 양쪽에 같은 합계로 적어, 무엇이 변했는지 나타내는 칸이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 전표의 왼쪽 칸이 차변, 오른쪽 칸이 대변이에요. 차변이 늘 지출이고 대변이 늘 수입인 것은 아니라서 계정의 성격도 함께 봐요.</dd>
+      </div>
+      <div class="term" id="c-account" data-course-term="account">
+        <dt>계정과목</dt>
+        <dd>같은 성격의 거래를 모아 기록하는 이름이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 전표를 쓸 때 골라요. 공동주택 회계처리기준의 재무제표 서식에 공식 이름이 있어요.</dd>
+      </div>
+      <div class="term" id="c-payable" data-course-term="payable">
+        <dt>미지급금 · 미지급비용</dt>
+        <dd>이미 생긴 의무 가운데 아직 지급하지 않은 돈이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 재무상태표의 부채예요. 나중에 지급할 때 같은 비용을 다시 만들지 않아요.</dd>
+      </div>
+      <div class="term" id="c-held" data-course-term="held">
+        <dt>예수금</dt>
+        <dd>직원 공제액처럼 잠시 맡아 두었다가 납부해야 하는 돈이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 급여명세서의 공제 합계, 장부의 부채, 기관에 낸 금액을 서로 맞춰 봐요.</dd>
+      </div>
+      <div class="term" id="c-close" data-course-term="close">
+        <dt>월마감 · 월별 재무제표</dt>
+        <dd>한 달의 증빙·전표·잔액을 맞추고 그 달의 기록을 마무리하는 일이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 달마다 재무제표를 만들어요. 회계연도 말에 하는 결산과는 구분해요.</dd>
+        <dd class="no-print"><a class="back" href="#g-closing">교재 말 사전의 월말결산 보기</a></dd>
+      </div>
+      <div class="term" id="c-assess" data-course-term="assess">
+        <dt>관리비 산출 · 부과</dt>
+        <dd>비용을 기준대로 나눠, 집마다 받을 금액을 알리는 일이에요.</dd>
+        <dd class="where"><b>고지서에서는</b> 이 고지서가 그 결과예요. 장부에서는 산출표와 미수관리비·관리비수익 전표로 이어져요.</dd>
+        <dd class="no-print"><a class="back" href="#row-total">이번 달 부과액 줄 보기</a></dd>
+      </div>
+      <div class="term" id="c-receivable" data-course-term="receivable">
+        <dt>미수관리비 · 수납</dt>
+        <dd>고지했지만 아직 받지 못한 관리비와, 실제로 받는 일이에요.</dd>
+        <dd class="where"><b>고지서에서는</b> 지난달까지 미납액 줄과 이어져요. 입금되면 예금이 늘고 미수관리비가 줄어요. 수익을 다시 잡지 않아요.</dd>
+        <dd class="no-print"><a class="back" href="#row-unpaid">지난달까지 미납액 줄 보기</a></dd>
+      </div>
+      <div class="term" id="c-unassessed" data-course-term="unassessed">
+        <dt>미부과관리비</dt>
+        <dd>발생했지만 아직 부과하지 않은 금액을 살피는 별도의 자산 항목이에요.</dd>
+        <dd class="where"><b>실무에서는</b> 공식 재무상태표 서식에서 미수관리비와 다른 줄로 구분해요.</dd>
+      </div>
+      <div class="term" id="c-overdue" data-course-term="overdue">
+        <dt>체납 · 연체료수입</dt>
+        <dd>납부 기한이 지난 미납과, 관리규약에 따라 따로 확인하는 연체료예요.</dd>
+        <dd class="where"><b>실무에서는</b> 그 단지의 관리규약이 정한 기준을 먼저 확인해요. 전국 공통 요율로 셈하지 않아요.</dd>
       </div>
     </dl>
   </details>
@@ -1145,7 +1398,7 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
 
 <details class="sec reference-fold" aria-labelledby="src-title">
   <summary><h2 id="src-title">근거와 예시의 경계</h2></summary>
-  <p class="sec-intro">아래 내용은 인터넷 없이도 읽을 수 있어요. 원문 링크는 확인하고 싶을 때만 열면 돼요. 확인한 날은 2026년 12월 8일이에요.</p>
+  <p class="sec-intro">아래 내용은 인터넷 없이도 읽을 수 있어요. 원문 링크는 확인하고 싶을 때만 열면 돼요. 확인한 날은 2026년 12월 8일이에요. 11번부터 13번은 수업 말에 쓴 근거이고 12월 9일에 확인했어요.</p>
   <ol class="src-list">
     <li>
       <b>공동주택관리법 시행령 제23조 (2026.7.1. 시행)</b>
@@ -1194,8 +1447,27 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
     </li>
     <li>
       <b>근로자퇴직급여 보장법 제4조, 제8조</b>
-      <p>퇴직급여는 지급 자격, 평균임금, 계속근로기간을 따져요. 이 페이지는 그 금액을 계산하지 않아요.</p>
+      <p>퇴직급여는 지급 자격, 평균임금, 계속근로기간을 따져요. 이 페이지는 그 금액을 계산하지 않아요. 계산 연습은 관리소장 게임의 B · 퇴직자 처리에 따로 있어요.</p>
       <a class="no-print" href="https://www.law.go.kr/법령/근로자퇴직급여보장법" target="_blank" rel="noopener noreferrer">원문 열기 (인터넷 필요)</a>
+    </li>
+    <li>
+      <b>국토교통부 고시 「공동주택 회계처리기준」(제2023-300호) 본문과 재무제표 서식</b>
+      <p>전표와 증빙(제16조·제17조), 달마다 만드는 재무제표와 회계연도 말의 결산(제41조)을 정해요. 별지의 재무상태표와 운영성과표 서식에 미수관리비, 미부과관리비, 미지급금, 미지급비용, 예수금, 퇴직급여충당예치금, 퇴직급여충당부채, 퇴직금, 관리비수익, 연체료수입 같은 이름이 나와요. 단지는 서식과 다른 이름을 쓸 수도 있어요(제43조).</p>
+      <p class="no-print"><a href="https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000224666&amp;admRulId=54853&amp;joTpYn=Y&amp;languageType=KO&amp;chrClsCd=010201&amp;prmlNo=2023-300&amp;prmlYd=20230613&amp;efYd=20230613" target="_blank" rel="noopener noreferrer">본문 열기 (인터넷 필요)</a></p>
+      <p class="no-print"><a href="https://www.law.go.kr/LSW/flDownload.do?flSeq=129181915&amp;bylClsCd=200202" target="_blank" rel="noopener noreferrer">재무상태표 서식 내려받기 (인터넷 필요)</a></p>
+      <p class="no-print"><a href="https://www.law.go.kr/LSW/flDownload.do?flSeq=129181927&amp;bylClsCd=200202" target="_blank" rel="noopener noreferrer">운영성과표 서식 내려받기 (인터넷 필요)</a></p>
+    </li>
+    <li>
+      <b>급여·4대보험·세금 말의 주요 근거</b>
+      <p>연장·야간·휴일근로의 가산(근로기준법 제56조), 4대보험을 직원과 사업주가 나눠 부담하는 구조(국민연금공단 안내), 월급에서 미리 떼는 근로소득세의 간이세액표(국세청), 연말정산(소득세법 제137조)을 확인했어요. 이 페이지에는 요율과 세액을 적지 않았어요.</p>
+      <p class="no-print"><a href="https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0097M0.do" target="_blank" rel="noopener noreferrer">국민연금공단 안내 열기 (인터넷 필요)</a></p>
+      <p class="no-print"><a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7862&amp;mi=6583" target="_blank" rel="noopener noreferrer">국세청 간이세액표 안내 열기 (인터넷 필요)</a></p>
+    </li>
+    <li>
+      <b>퇴직 말의 주요 근거</b>
+      <p>퇴직금을 받을 자격(근로자퇴직급여 보장법 제4조), DB·DC 퇴직연금의 뜻(같은 법 제2조), 퇴직급여를 IRP로 옮길 때 세금 내는 때를 미루는 과세이연(소득세법 제146조)을 확인했어요. 이 페이지에는 퇴직금과 세금 계산을 넣지 않았어요.</p>
+      <p class="no-print"><a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030452233" target="_blank" rel="noopener noreferrer">근로자퇴직급여 보장법 제4조 열기 (인터넷 필요)</a></p>
+      <p class="no-print"><a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029624473" target="_blank" rel="noopener noreferrer">소득세법 제146조 열기 (인터넷 필요)</a></p>
     </li>
   </ol>
 
@@ -1206,8 +1478,10 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
       <li><span>전기·수도·난방·급탕 단가는 계산을 보려는 단순한 값이에요. 실제 요금표의 누진제, 기본요금, 세금, 할인은 넣지 않았어요.</span></li>
       <li><span>관리비를 공급면적으로 나눈다는 것도 이 예시의 가정이에요. 실제 기준은 단지의 관리규약을 봐야 해요.</span></li>
       <li><span>장기수선충당금 단가는 가상의 장기수선계획에서 나온 값이에요. 법이 정한 금액이나 요율이 아니에요.</span></li>
-      <li><span>퇴직급여는 직접 고용한 직원을 가정했어요. 위탁 고용이나 퇴직연금은 다루지 않았어요.</span></li>
+      <li><span>퇴직급여는 직접 고용한 직원을 가정했어요. 위탁 고용은 다루지 않았어요. 퇴직연금(DB·DC)과 IRP는 수업 말 사전에 뜻만 적었고, 퇴직금의 자격·계산·지급 절차는 관리소장 게임의 B · 퇴직자 처리에서 따로 연습해요.</span></li>
       <li><span>교재 말 목록은 「공동주택 회계실무 및 실습교재」의 한 쪽을 보고 옮겼어요.</span></li>
+      <li><span>수업 말 사전은 공개된 수업 목표(급여·퇴직·회계)에 맞춰 고르고 위 근거로 뜻을 적었어요. 교재의 목차나 실습 예제, 특정 회계 프로그램의 화면을 옮긴 것이 아니에요.</span></li>
+      <li><span>급여·보험·세금의 요율과 금액 계산은 이 페이지에 없어요. 관리소장 게임의 직원 업무는 이 고지서와 다른 가상 자료로 연습하는 곳이라, 두 곳의 금액을 서로 합치거나 맞춰 보지 않아요.</span></li>
     </ul>
   </div>
 </details>
@@ -1227,6 +1501,7 @@ code { font-family: var(--font-code); font-size: var(--fs-sm); background: var(-
 
 <footer class="foot small">
   <p>이 페이지는 인터넷 없이 열려요. 펼친 줄은 저장하지 않아서 다시 열면 처음 상태예요.</p>
+  <p class="no-print">관리소장 게임으로 가는 링크는 게임 파일(<code>manager-game.html</code>)이 이 파일과 같은 폴더나 같은 웹 주소에 있을 때 열려요. 게임 파일이 없어도 이 페이지의 설명은 그대로 읽을 수 있어요.</p>
   <div class="theme no-print" role="radiogroup" aria-label="화면 색">
     <label><input type="radio" name="theme" id="theme-auto" checked> 기기 설정대로</label>
     <label><input type="radio" name="theme" id="theme-light"> 밝게</label>

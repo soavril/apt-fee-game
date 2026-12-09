@@ -1,4 +1,4 @@
-const CACHE = 'apt-fee-garden-8d67009993df5ead';
+const CACHE = 'apt-fee-garden-948ca52476910e6d';
 const ASSETS = ['./', './index.html', './manager-game.html', './bill-anatomy.html'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
